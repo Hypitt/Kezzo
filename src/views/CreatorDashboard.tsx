@@ -6,6 +6,8 @@ import {
   type Category, type MyProfile, type PortfolioItem, type RequestRow, type Service,
 } from '../lib/creators';
 import { formatPrice } from '../lib/market';
+import { gigWords } from '../lib/gigText';
+import { BoostDialog, type BoostKind } from '../components/BoostDialog';
 import { isSafe } from '../lib/moderation';
 import { publicUrl, removePublic } from '../lib/storage';
 import { useAuth } from '../state/Auth';
@@ -14,7 +16,7 @@ import { useRouter } from '../state/Router';
 import { useToast } from '../state/Toast';
 import { Chip, Loading, PageHeader } from '../components/ui';
 
-type Part = 'overview' | 'profile' | 'portfolio' | 'services' | 'requests' | 'reviews' | 'settings';
+type Part = 'overview' | 'profile' | 'portfolio' | 'services' | 'requests' | 'reviews' | 'boost' | 'settings';
 const BLANK: MyProfile = {
   user_id: '', stage_name: '', category: 'other_creative', subcats: [], bio: '', country: '', city: '', languages: [], skills: [], social: {}, experience: '', years_experience: null, starting_price: null, currency: '',
   price_contact: true, availability: 'available', work_mode: 'both', areas_served: [], looking_for: [], cover_path: null, visibility: {}, published: false, hidden: false,
@@ -57,7 +59,7 @@ export function CreatorDashboard() {
   const fail = (m: string) => toast(creatorError(lang, m), 'error');
   if (me === undefined || !part || !user) return <Loading />;
   const newCount = reqs.filter((r) => (r.role === 'creator' && r.status === 'new') || (r.role === 'customer' && r.status === 'quoted')).length;
-  const parts: Array<[Part, string]> = [['overview', w.tabOverview], ['profile', w.tabProfile], ['portfolio', w.tabPortfolio], ['services', w.tabServices], ['requests', w.tabRequests], ['reviews', w.tabReviews], ['settings', w.tabSettings]];
+  const parts: Array<[Part, string]> = [['overview', w.tabOverview], ['profile', w.tabProfile], ['portfolio', w.tabPortfolio], ['services', w.tabServices], ['requests', w.tabRequests], ['reviews', w.tabReviews], ['boost', gigWords(lang).boostT], ['settings', w.tabSettings]];
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -71,6 +73,7 @@ export function CreatorDashboard() {
       {part === 'services' && (me ? <ServicesTab uid={user.id} svcs={svcs} cats={cats} onChanged={() => void load()} fail={fail} /> : <p className="text-sm text-zinc-500">{w.needProfile}</p>)}
       {part === 'requests' && <RequestsTab reqs={reqs} onChanged={() => void load()} fail={fail} />}
       {part === 'reviews' && <ReviewsTab uid={user.id} />}
+      {part === 'boost' && (me ? <BoostTab svcs={svcs} /> : <p className="text-sm text-zinc-500">{w.needProfile}</p>)}
       {part === 'settings' && (me ? <SettingsTab me={me} onSaved={() => void load()} fail={fail} /> : <p className="text-sm text-zinc-500">{w.needProfile}</p>)}
     </div>
   );
@@ -456,4 +459,37 @@ function ReviewsTab({ uid }: { uid: string }) {
     </section>
   );
   return <div className="space-y-4">{block(w.fromCustomers, a)}{block(w.forCustomers, b)}</div>;
+}
+
+interface BoostRow { id: string; kind: string; days: number; amount: number; currency: string; reference: string; status: string; created_at: string }
+
+function BoostTab({ svcs }: { svcs: Service[] }) {
+  const { lang } = useI18n();
+  const g = gigWords(lang);
+  const [cfg, setCfg] = useState<Record<string, { enabled?: boolean; amount?: number; currency?: string; days?: number }>>({});
+  const [rows, setRows] = useState<BoostRow[]>([]);
+  const [dlg, setDlg] = useState<{ kind: BoostKind; id: string | null } | null>(null);
+  const load = useCallback(() => {
+    void supabase.from('marketplace_settings').select('key, value').in('key', ['featured_creator', 'promoted_service']).then(({ data }) => setCfg(Object.fromEntries(((data ?? []) as Array<{ key: string; value: object }>).map((x) => [x.key, x.value]))));
+    void supabase.from('creator_boosts').select('id, kind, days, amount, currency, reference, status, created_at').order('created_at', { ascending: false }).limit(20).then(({ data }) => setRows((data as BoostRow[] | null) ?? []));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const price = (k: string) => g.boostPrice(formatPrice(cfg[k]?.amount ?? 0, cfg[k]?.currency ?? '', lang, '0', ''), cfg[k]?.days ?? 7);
+  const anyOn = cfg.featured_creator?.enabled || cfg.promoted_service?.enabled;
+  return (
+    <div className="space-y-3">
+      <div className="card space-y-1 text-sm text-zinc-900"><h2 className="text-sm font-semibold">{g.boostT}</h2><p className="text-xs text-zinc-500">{g.boostSub}</p></div>
+      {!anyOn && <p className="text-sm text-zinc-500">{g.boostNone}</p>}
+      {cfg.featured_creator?.enabled && (
+        <div className="card flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-900"><div><p className="font-semibold">{g.boostFeatured}</p><p className="text-xs text-zinc-500">{price('featured_creator')}</p></div><button type="button" className="btn btn-primary btn-sm" onClick={() => setDlg({ kind: 'featured_creator', id: null })}>{g.send}</button></div>
+      )}
+      {cfg.promoted_service?.enabled && svcs.length > 0 && (
+        <div className="card space-y-2 text-sm text-zinc-900"><div><p className="font-semibold">{g.boostPromote}</p><p className="text-xs text-zinc-500">{price('promoted_service')}</p></div>
+          {svcs.map((s) => <div key={s.id} className="flex items-center justify-between gap-2"><span className="truncate">{s.title}{s.promoted_until && Date.parse(s.promoted_until) > Date.now() ? ` · ${g.sponsored}` : ''}</span><button type="button" className="btn btn-ghost btn-sm" onClick={() => setDlg({ kind: 'promoted_service', id: s.id })}>{g.send}</button></div>)}
+        </div>
+      )}
+      {rows.length > 0 && <div className="card space-y-1 text-xs text-zinc-900"><h3 className="text-sm font-semibold">{g.history}</h3>{rows.map((r) => <p key={r.id} className="flex justify-between gap-2"><span>{g.boostKinds[r.kind]} · {r.reference}</span><span>{g.boostStatuses[r.status]}</span></p>)}</div>}
+      {dlg && <BoostDialog kind={dlg.kind} targetId={dlg.id} onClose={() => setDlg(null)} onDone={() => { setDlg(null); load(); }} />}
+    </div>
+  );
 }

@@ -3,6 +3,7 @@ import { ExternalLink, Heart, MessageCircle, Music2, Play, Star } from 'lucide-r
 import { supabase } from '../lib/supabase';
 import { catName, creatorWords, type Card, type Category, type PortfolioItem, type Service } from '../lib/creators';
 import { formatPrice } from '../lib/market';
+import { embedFor, gigWords } from '../lib/gigText';
 import { publicUrl } from '../lib/storage';
 import { useAuth } from '../state/Auth';
 import { useI18n } from '../state/I18n';
@@ -26,6 +27,7 @@ export function CreatorPage({ id }: { id: string }) {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [svcs, setSvcs] = useState<Service[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [media, setMedia] = useState<Record<string, { kind: string; bucket: string | null; path: string | null }>>({});
   const [hire, setHire] = useState<{ serviceId: string | null; title?: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -38,8 +40,15 @@ export function CreatorPage({ id }: { id: string }) {
     ]);
     setCard((c.data as Card | null) ?? null);
     setCats((k.data as Category[] | null) ?? []);
-    setItems((p.data as PortfolioItem[] | null) ?? []);
-    setSvcs((s.data as Service[] | null) ?? []);
+    const its = (p.data as PortfolioItem[] | null) ?? [];
+    setItems(its);
+    const ids = its.map((x) => x.post_id).filter((x): x is string => Boolean(x));
+    if (ids.length > 0) {
+      const { data: posts } = await supabase.from('posts').select('id, kind, media_bucket, media_path').in('id', ids);
+      setMedia(Object.fromEntries(((posts ?? []) as Array<{ id: string; kind: string; media_bucket: string | null; media_path: string | null }>).map((x) => [x.id, { kind: x.kind, bucket: x.media_bucket, path: x.media_path }])));
+    }
+    const sv = ((s.data as Service[] | null) ?? []).sort((a, b) => Number(Boolean(b.promoted_until && Date.parse(b.promoted_until) > Date.now())) - Number(Boolean(a.promoted_until && Date.parse(a.promoted_until) > Date.now())));
+    setSvcs(sv);
     setReviews(Array.isArray(r.data) ? (r.data as Review[]) : []);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
@@ -109,6 +118,20 @@ export function CreatorPage({ id }: { id: string }) {
                   {href && <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-xs text-accent"><ExternalLink className="h-3 w-3" aria-hidden="true" />{w.watch}</a>}
                 </div>
               );
+              const emb = embedFor(it.link);
+              const pm = it.post_id ? media[it.post_id] : undefined;
+              if (emb) return (
+                <div key={it.id} className="card col-span-2 space-y-1 p-2 text-xs text-zinc-900 sm:col-span-3">
+                  {it.title && <p className="font-medium">{it.title}</p>}
+                  <iframe src={emb.src} title={it.title || w.itemKind[it.kind]} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" className={`w-full rounded-lg ${emb.audio ? 'h-40' : 'aspect-video'}`} />
+                </div>
+              );
+              if (pm && pm.bucket === 'media-public' && pm.path) return (
+                <div key={it.id} className="card col-span-2 space-y-1 p-2 text-xs text-zinc-900 sm:col-span-3">
+                  {it.title && <p className="font-medium">{it.title}</p>}
+                  {pm.kind === 'video' ? <video src={publicUrl('media-public', pm.path)} controls playsInline preload="metadata" className="aspect-video w-full rounded-lg bg-black" /> : <audio src={publicUrl('media-public', pm.path)} controls preload="none" className="w-full" />}
+                </div>
+              );
               const Icon = it.kind === 'audio' ? Music2 : Play;
               return (
                 <div key={it.id} className="card flex aspect-square flex-col items-center justify-center gap-2 p-3 text-center text-zinc-900">
@@ -126,7 +149,8 @@ export function CreatorPage({ id }: { id: string }) {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">{w.services}</h2>
         {svcs.length === 0 ? <p className="text-sm text-zinc-500">{w.emptyServices}</p> : svcs.map((s) => (
-          <div key={s.id} className="card space-y-2 text-sm text-zinc-900">
+          <div key={s.id} className={`card space-y-2 text-sm text-zinc-900 ${s.promoted_until && Date.parse(s.promoted_until) > Date.now() ? 'border-amber-400' : ''}`}>
+            {s.promoted_until && Date.parse(s.promoted_until) > Date.now() && <span className="inline-block rounded bg-amber-500 px-2 py-0.5 text-[10px] font-semibold text-white">{gigWords(lang).sponsored}</span>}
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0"><p className="font-semibold">{s.title}</p><p className="text-xs text-zinc-500">{catName(cats, s.category, lang)}{s.duration ? ` · ${s.duration}` : ''}{s.delivery ? ` · ${s.delivery}` : ''}</p></div>
               <p className="font-bold">{price(s)}</p>

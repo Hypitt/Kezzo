@@ -1,12 +1,13 @@
 import type { Lang } from './types';
 import type { PublicProfile } from './types';
 
-export const OPP_KINDS = ['scholarship', 'job', 'training', 'event', 'other'] as const;
+export const OPP_KINDS = ['scholarship', 'job', 'training', 'event', 'other', 'gig'] as const;
 export type OppKind = (typeof OPP_KINDS)[number];
 
 export interface Opportunity {
   id: string; author_id: string; kind: OppKind; title: string; org: string; body: string; country: string; city: string;
   online: boolean; deadline: string | null; link: string | null; contact: string | null; hidden: boolean; created_at: string;
+  budget?: number | null; currency?: string; creator_category?: string; sponsored_until?: string | null;
   author?: PublicProfile | PublicProfile[] | null;
 }
 
@@ -29,7 +30,7 @@ export interface OppWords {
 export const OPP: Record<Lang, OppWords> = {
   en: {
     title: 'Opportunities', sub: 'Scholarships, jobs, training and events shared by the community.', share: 'Share an opportunity',
-    kinds: { all: 'All', scholarship: 'Scholarships', job: 'Jobs', training: 'Training', event: 'Events', other: 'Other' },
+    kinds: { all: 'All', scholarship: 'Scholarships', job: 'Jobs', training: 'Training', event: 'Events', other: 'Other', gig: 'Creative gigs' },
     near: 'Near me', onlineOnly: 'Online', everywhere: 'Everywhere', yourPlace: 'Your place', country: 'Country', city: 'City', savePlace: 'Save', placeHint: 'Add your country and city to see opportunities near you first.',
     search: 'Search opportunities', deadline: 'Deadline', soon: 'Closing soon', apply: 'Apply or learn more', contact: 'Contact', online: 'Online / anywhere', empty: 'No opportunities here yet. Be the first to share one!', more: 'Show more',
     warn: 'Never pay to apply.',
@@ -39,7 +40,7 @@ export const OPP: Record<Lang, OppWords> = {
   },
   fr: {
     title: 'Opportunités', sub: 'Bourses, emplois, formations et événements partagés par la communauté.', share: 'Partager une opportunité',
-    kinds: { all: 'Tout', scholarship: 'Bourses', job: 'Emplois', training: 'Formations', event: 'Événements', other: 'Autre' },
+    kinds: { all: 'Tout', scholarship: 'Bourses', job: 'Emplois', training: 'Formations', event: 'Événements', other: 'Autre', gig: 'Missions créatives' },
     near: 'Près de moi', onlineOnly: 'En ligne', everywhere: 'Partout', yourPlace: 'Votre lieu', country: 'Pays', city: 'Ville', savePlace: 'Enregistrer', placeHint: 'Ajoutez votre pays et votre ville pour voir d’abord les opportunités près de vous.',
     search: 'Rechercher des opportunités', deadline: 'Date limite', soon: 'Bientôt terminé', apply: 'Postuler ou en savoir plus', contact: 'Contact', online: 'En ligne / partout', empty: 'Aucune opportunité ici pour le moment. Soyez le premier à en partager une !', more: 'Voir plus',
     warn: 'Ne payez jamais pour postuler.',
@@ -49,7 +50,7 @@ export const OPP: Record<Lang, OppWords> = {
   },
   es: {
     title: 'Oportunidades', sub: 'Becas, empleos, formación y eventos compartidos por la comunidad.', share: 'Compartir una oportunidad',
-    kinds: { all: 'Todo', scholarship: 'Becas', job: 'Empleos', training: 'Formación', event: 'Eventos', other: 'Otro' },
+    kinds: { all: 'Todo', scholarship: 'Becas', job: 'Empleos', training: 'Formación', event: 'Eventos', other: 'Otro', gig: 'Proyectos creativos' },
     near: 'Cerca de mí', onlineOnly: 'En línea', everywhere: 'Todo el mundo', yourPlace: 'Tu lugar', country: 'País', city: 'Ciudad', savePlace: 'Guardar', placeHint: 'Añade tu país y ciudad para ver primero las oportunidades cercanas.',
     search: 'Buscar oportunidades', deadline: 'Fecha límite', soon: 'Cierra pronto', apply: 'Postular o saber más', contact: 'Contacto', online: 'En línea / cualquier lugar', empty: 'Aún no hay oportunidades aquí. ¡Sé el primero en compartir una!', more: 'Ver más',
     warn: 'Nunca pagues por postular.',
@@ -59,7 +60,7 @@ export const OPP: Record<Lang, OppWords> = {
   },
   pt: {
     title: 'Oportunidades', sub: 'Bolsas, empregos, cursos e eventos compartilhados pela comunidade.', share: 'Compartilhar uma oportunidade',
-    kinds: { all: 'Tudo', scholarship: 'Bolsas', job: 'Empregos', training: 'Formação', event: 'Eventos', other: 'Outro' },
+    kinds: { all: 'Tudo', scholarship: 'Bolsas', job: 'Empregos', training: 'Formação', event: 'Eventos', other: 'Outro', gig: 'Projetos criativos' },
     near: 'Perto de mim', onlineOnly: 'Online', everywhere: 'Em todo lugar', yourPlace: 'Seu lugar', country: 'País', city: 'Cidade', savePlace: 'Salvar', placeHint: 'Adicione seu país e cidade para ver primeiro as oportunidades perto de você.',
     search: 'Buscar oportunidades', deadline: 'Prazo', soon: 'Encerra em breve', apply: 'Candidatar-se ou saber mais', contact: 'Contato', online: 'Online / qualquer lugar', empty: 'Ainda não há oportunidades aqui. Seja o primeiro a compartilhar uma!', more: 'Ver mais',
     warn: 'Nunca pague para se candidatar.',
@@ -69,7 +70,7 @@ export const OPP: Record<Lang, OppWords> = {
   },
   hi: {
     title: 'अवसर', sub: 'समुदाय द्वारा साझा की गई छात्रवृत्तियाँ, नौकरियाँ, प्रशिक्षण और इवेंट।', share: 'कोई अवसर साझा करें',
-    kinds: { all: 'सभी', scholarship: 'छात्रवृत्ति', job: 'नौकरियाँ', training: 'प्रशिक्षण', event: 'इवेंट', other: 'अन्य' },
+    kinds: { all: 'सभी', scholarship: 'छात्रवृत्ति', job: 'नौकरियाँ', training: 'प्रशिक्षण', event: 'इवेंट', other: 'अन्य' , gig: 'क्रिएटिव प्रोजेक्ट' },
     near: 'मेरे पास', onlineOnly: 'ऑनलाइन', everywhere: 'हर जगह', yourPlace: 'आपकी जगह', country: 'देश', city: 'शहर', savePlace: 'सहेजें', placeHint: 'अपने पास के अवसर पहले देखने के लिए अपना देश और शहर जोड़ें।',
     search: 'अवसर खोजें', deadline: 'अंतिम तिथि', soon: 'जल्द बंद होगा', apply: 'आवेदन करें या और जानें', contact: 'संपर्क', online: 'ऑनलाइन / कहीं से भी', empty: 'यहाँ अभी कोई अवसर नहीं है। पहला अवसर साझा करें!', more: 'और दिखाएँ',
     warn: 'आवेदन के लिए कभी पैसे न दें।',

@@ -11,11 +11,16 @@ import { useI18n } from '../state/I18n';
 import { useToast } from '../state/Toast';
 import { ReportButton } from '../components/ReportButton';
 import { ShareButton } from '../components/ShareButton';
+import { ApplicationsList, ApplyDialog } from '../components/GigApply';
+import { BoostDialog } from '../components/BoostDialog';
+import { gigWords } from '../lib/gigText';
+import { catName, type Category } from '../lib/creators';
+import { formatPrice } from '../lib/market';
 import { TranslationNote } from '../components/TranslationNote';
 import { Chip, Empty, Loading, LoadMore, PageHeader } from '../components/ui';
 
 const PAGE = 15;
-const SELECT = `id,author_id,kind,title,org,body,country,city,online,deadline,link,contact,hidden,created_at,author:profiles!author_id(${PUBLIC_PROFILE})`;
+const SELECT = `id,author_id,kind,title,org,body,country,city,online,deadline,link,contact,hidden,created_at,budget,currency,creator_category,sponsored_until,author:profiles!author_id(${PUBLIC_PROFILE})`;
 const FILTERS_WORD: Record<Lang, string> = { en: 'Filters', fr: 'Filtres', es: 'Filtros', pt: 'Filtros', hi: 'फ़िल्टर' };
 
 const clean = (s: string) => s.replace(/[%_,()*\\"]/g, ' ').trim();
@@ -27,6 +32,12 @@ type Scope = 'near' | 'online' | 'all';
 function Card({ o, mine, admin, startOpen = false, onEdit, onDeleted, onHide }: { o: Opportunity; mine: boolean; admin: boolean; startOpen?: boolean; onEdit: () => void; onDeleted: () => void; onHide: () => void }) {
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(startOpen);
+  const [applyOpen, setApplyOpen] = useState(false);
+  const [appsOpen, setAppsOpen] = useState(false);
+  const [boostOpen, setBoostOpen] = useState(false);
+  const [appCount, setAppCount] = useState<number | null>(null);
+  const { ensureAuth } = useAuth();
+  const g = gigWords(lang);
   const w = OPP[lang];
   const tx = useTranslated([o.title, o.body, o.org], !mine, true);
   const author = Array.isArray(o.author) ? o.author[0] : o.author;
@@ -44,17 +55,25 @@ function Card({ o, mine, admin, startOpen = false, onEdit, onDeleted, onHide }: 
           </span>
         )}
         {o.hidden && <span className="rounded bg-red-100 px-1.5 py-0.5 text-red-700">{w.hide}</span>}
+        {o.sponsored_until && Date.parse(o.sponsored_until) > Date.now() && <span className="rounded bg-amber-500 px-2 py-0.5 font-semibold text-white">{g.sponsored}</span>}
       </div>
       <h3 className="text-sm font-semibold">{tx.out[0]}</h3>
       {o.org && <p className="text-xs text-zinc-600">{tx.out[2]}</p>}
+      {o.kind === 'gig' && o.budget != null && <p className="text-xs font-semibold">{g.budgetShown(formatPrice(o.budget, (o.currency ?? '').toUpperCase(), lang, '0', ''))}{o.creator_category ? ` · ${o.creator_category.replace(/_/g, ' ')}` : ''}</p>}
       {o.body && <p className={`whitespace-pre-wrap break-words text-xs text-zinc-700 ${open ? '' : 'line-clamp-2'}`}>{tx.out[1]}</p>}
       <button type="button" className="text-xs font-semibold text-accent hover:underline" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? t('show_less') : t('read_more')}</button>
       {open && <>
       <TranslationNote tx={tx} />
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {o.link && <a className="btn bg-zinc-900 text-white hover:bg-zinc-700 btn-sm" href={o.link} target="_blank" rel="noopener noreferrer nofollow"><ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{w.apply}</a>}
+        {o.kind === 'gig' && !mine && !closed && <button type="button" className="btn btn-primary btn-sm" onClick={() => { if (ensureAuth()) setApplyOpen(true); }}>{g.apply}</button>}
+        {o.kind === 'gig' && mine && <button type="button" className="btn btn-primary btn-sm" aria-expanded={appsOpen} onClick={() => setAppsOpen((v) => !v)}>{g.appsT(appCount ?? 0)}</button>}
+        {o.kind === 'gig' && mine && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setBoostOpen(true)}>{g.boostSponsor}</button>}
         {o.contact && <span className="inline-flex items-center gap-1 text-xs text-zinc-700"><Mail className="h-3.5 w-3.5" aria-hidden="true" />{w.contact}: {o.contact}</span>}
       </div>
+      {appsOpen && <ApplicationsList oppId={o.id} onCount={setAppCount} />}
+      {applyOpen && <ApplyDialog oppId={o.id} onClose={() => setApplyOpen(false)} onDone={() => setApplyOpen(false)} />}
+      {boostOpen && <BoostDialog kind="sponsored_opportunity" targetId={o.id} onClose={() => setBoostOpen(false)} onDone={() => setBoostOpen(false)} />}
       <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-2">
         {author && <span className="text-xs text-zinc-500">{w.by} {author.display_name}</span>}
         <span className="flex-1" />
@@ -76,8 +95,8 @@ function Card({ o, mine, admin, startOpen = false, onEdit, onDeleted, onHide }: 
   );
 }
 
-interface Draft { kind: OppKind; title: string; org: string; body: string; country: string; city: string; online: boolean; deadline: string; link: string; contact: string }
-const blank = (p: Place): Draft => ({ kind: 'scholarship', title: '', org: '', body: '', country: p.country, city: p.city, online: false, deadline: '', link: '', contact: '' });
+interface Draft { kind: OppKind; title: string; org: string; body: string; country: string; city: string; online: boolean; deadline: string; link: string; contact: string; budget: string; currency: string; creator_category: string }
+const blank = (p: Place): Draft => ({ kind: 'scholarship', title: '', org: '', body: '', country: p.country, city: p.city, online: false, deadline: '', link: '', contact: '', budget: '', currency: '', creator_category: '' });
 
 function Form({ editing, place, onDone, onCancel }: { editing: Opportunity | null; place: Place; onDone: () => void; onCancel: () => void }) {
   const { user } = useAuth();
@@ -85,10 +104,12 @@ function Form({ editing, place, onDone, onCancel }: { editing: Opportunity | nul
   const { toast } = useToast();
   const w = OPP[lang];
   const [d, setD] = useState<Draft>(() => editing
-    ? { kind: editing.kind, title: editing.title, org: editing.org, body: editing.body, country: editing.country, city: editing.city, online: editing.online, deadline: editing.deadline ?? '', link: editing.link ?? '', contact: editing.contact ?? '' }
+    ? { kind: editing.kind, title: editing.title, org: editing.org, body: editing.body, country: editing.country, city: editing.city, online: editing.online, deadline: editing.deadline ?? '', link: editing.link ?? '', contact: editing.contact ?? '', budget: editing.budget == null ? '' : String(editing.budget), currency: editing.currency ?? '', creator_category: editing.creator_category ?? '' }
     : blank(place));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [gigCats, setGigCats] = useState<Category[]>([]);
+  useEffect(() => { void supabase.from('creator_categories').select('key, parent, names, sort, enabled').eq('enabled', true).is('parent', null).order('sort').then(({ data }) => setGigCats((data as Category[] | null) ?? [])); }, []);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
 
   const submit = async (e: FormEvent) => {
@@ -101,6 +122,7 @@ function Form({ editing, place, onDone, onCancel }: { editing: Opportunity | nul
     const row = {
       kind: d.kind, title: d.title.trim(), org: d.org.trim(), body: d.body.trim(), country: d.country.trim(), city: d.city.trim(),
       online: d.online, deadline: d.deadline || null, link: d.link.trim() || null, contact: d.contact.trim() || null,
+      budget: d.kind === 'gig' && d.budget !== '' ? Number(d.budget) : null, currency: d.kind === 'gig' ? d.currency.trim().toUpperCase() : '', creator_category: d.kind === 'gig' ? d.creator_category : '',
     };
     setBusy(true);
     const { error } = editing
@@ -121,6 +143,13 @@ function Form({ editing, place, onDone, onCancel }: { editing: Opportunity | nul
       </div>
       <div><label className="label" htmlFor="op-title">{w.fTitle}</label><input id="op-title" className={field} value={d.title} maxLength={120} minLength={3} required onChange={(e) => set('title', e.target.value)} /></div>
       <div><label className="label" htmlFor="op-org">{w.fOrg}</label><input id="op-org" className={field} value={d.org} maxLength={100} onChange={(e) => set('org', e.target.value)} /></div>
+      {d.kind === 'gig' && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div><label className="label" htmlFor="op-budget">{gigWords(lang).budget}</label><input id="op-budget" type="number" min={0} step="any" className={field} value={d.budget} onChange={(e) => set('budget', e.target.value)} /></div>
+          <div><label className="label" htmlFor="op-cur">{gigWords(lang).currency}</label><input id="op-cur" className={field} value={d.currency} maxLength={8} placeholder="USD" onChange={(e) => set('currency', e.target.value)} /></div>
+          <div><label className="label" htmlFor="op-cc">{gigWords(lang).creatorType}</label><select id="op-cc" className={field} value={d.creator_category} onChange={(e) => set('creator_category', e.target.value)}><option value="">{gigWords(lang).anyCreator}</option>{gigCats.map((c) => <option key={c.key} value={c.key}>{catName(gigCats, c.key, lang)}</option>)}</select></div>
+        </div>
+      )}
       <div><label className="label" htmlFor="op-body">{w.fBody}</label><textarea id="op-body" className={field} rows={5} value={d.body} maxLength={3000} onChange={(e) => set('body', e.target.value)} /></div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={d.online} onChange={(e) => set('online', e.target.checked)} />{w.fOnline}</label>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -177,7 +206,8 @@ export function OpportunitiesView({ focus }: { focus?: string }) {
     if (scope === 'near' && place.country.trim()) q = q.or(`country.ilike.${clean(place.country)},online.eq.true`);
     if (term) q = q.ilike('title', `%${term}%`);
     const { data } = await q;
-    const list = (data ?? []) as unknown as Opportunity[];
+    const spons = (o: Opportunity) => (o.sponsored_until && Date.parse(o.sponsored_until) > Date.now() ? 0 : 1);
+    const list = ((data ?? []) as unknown as Opportunity[]).sort((a, b) => spons(a) - spons(b));
     if (scope !== 'near' || !place.country.trim()) return list;
     const rank = (o: Opportunity) => (!o.online && place.city && o.city.toLowerCase() === place.city.trim().toLowerCase() ? 0 : !o.online ? 1 : 2);
     return [...list].sort((a, b) => rank(a) - rank(b));
