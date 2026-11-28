@@ -1,3 +1,4 @@
+import { notifyEvent } from '../lib/notifyEvent';
 import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -31,6 +32,7 @@ export function ApplyDialog({ oppId, onClose, onDone }: { oppId: string; onClose
     const { error } = await supabase.rpc('apply_opportunity', { p_opp: oppId, p_message: msg, p_offer: offer === '' ? null : Number(offer), p_currency: cur.trim().toUpperCase() });
     setBusy(false);
     if (error) { if (error.message.includes('creator_profile_required')) return setNeeds(true); return toast(creatorError(lang, error.message), 'error'); }
+    notifyEvent('application', oppId);
     toast(g.applied);
     onDone();
   };

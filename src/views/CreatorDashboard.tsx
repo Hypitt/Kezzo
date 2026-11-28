@@ -1,3 +1,4 @@
+import { notifyEvent } from '../lib/notifyEvent';
 import { MAX_UPLOAD_MB } from '../lib/upload';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Camera, Eye, EyeOff, Mic, Video, X } from 'lucide-react';
@@ -459,6 +460,7 @@ function RequestsTab({ reqs, onChanged, fail }: { reqs: RequestRow[]; onChanged:
   const step = async (id: string, action: string, extra?: { amount?: number; currency?: string; note?: string }) => {
     const { error } = await supabase.rpc('creator_request_step', { p_id: id, p_action: action, p_amount: extra?.amount ?? null, p_currency: extra?.currency ?? '', p_note: extra?.note ?? '' });
     if (error) return fail(error.message);
+    notifyEvent('request_update', id);
     setQuoting(null);
     toast(w.done);
     onChanged();
@@ -467,6 +469,7 @@ function RequestsTab({ reqs, onChanged, fail }: { reqs: RequestRow[]; onChanged:
     if (!rev) return;
     const { error } = await supabase.rpc('review_creator_request', { p_id: rev.id, p_rating: rev.rating, p_body: rev.body });
     if (error) return fail(error.message);
+    notifyEvent('review', rev.id);
     setRev(null);
     toast(w.reviewedYes);
     onChanged();

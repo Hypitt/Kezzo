@@ -1,3 +1,5 @@
+import { notifyEvent } from '../lib/notifyEvent';
+import { EMAIL_PREFS, EMAIL_PREF_KEYS, emailPref } from '../lib/emailPrefsText';
 import { FEATURES } from '../lib/features';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Pencil } from 'lucide-react';
@@ -114,6 +116,7 @@ function ProfileBody({ targetId, own, mine }: { targetId: string; own: boolean; 
       ? await supabase.from('follows').delete().match({ follower_id: user.id, followee_id: targetId })
       : await supabase.from('follows').insert({ follower_id: user.id, followee_id: targetId });
     if (error) return toast(t('error_generic'), 'error');
+    if (!isFollowing) notifyEvent('follower', targetId);
     loadCounts();
   };
 
@@ -253,7 +256,7 @@ export function PictureButtons({ profile }: { profile: Profile }) {
 
 export function OwnSettings({ profile }: { profile: Profile }) {
   const { updateProfile } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { toast } = useToast();
   const { openLegal } = useLegal();
   const [editing, setEditing] = useState(false);
@@ -294,6 +297,20 @@ export function OwnSettings({ profile }: { profile: Profile }) {
           />
           {t('email_messages')}
         </label>
+        <div className="space-y-2 rounded-lg border border-zinc-200 p-2">
+          <p className="text-xs font-semibold text-zinc-700">{EMAIL_PREFS[lang].title}</p>
+          {EMAIL_PREF_KEYS.map((k) => (
+            <label key={k} className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-black"
+                checked={emailPref(profile.email_prefs, k)}
+                onChange={(e) => updateProfile({ email_prefs: { ...(profile.email_prefs ?? {}), [k]: e.target.checked } }).then(() => toast(t('profile_saved'))).catch(() => toast(t('error_generic'), 'error'))}
+              />
+              {EMAIL_PREFS[lang][k]}
+            </label>
+          ))}
+        </div>
         <label className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm">
           <input
             type="checkbox"

@@ -27,11 +27,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     }
     if (req.method === 'GET') {
       res.status(200).send(page(`<h1>Stop message emails?</h1><p>You will no longer get emails about new messages from Kezzo. You can turn them back on any time in Profile → Settings.</p>
-<form method="post" action="/api/email-optout?u=${u}&s=${s}"><button style="background:#000;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:bold;font-size:16px;cursor:pointer">Turn off message emails</button></form>
+<form method="post" action="/api/email-optout?u=${u}&s=${s}&k=${encodeURIComponent(String(req.query.k ?? ''))}"><button style="background:#000;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:bold;font-size:16px;cursor:pointer">Turn off message emails</button></form>
 <hr style="margin:28px 0;border:0;border-top:1px solid #ddd"><h1>Arrêter les courriels de messages?</h1><p>Vous ne recevrez plus de courriels de Kezzo pour les nouveaux messages. Vous pouvez les réactiver en tout temps dans Profil → Paramètres.</p>`));
       return;
     }
-    const { error } = await adminClient().from('profiles').update({ email_messages: false }).eq('id', u);
+    const k = String(req.query.k ?? '');
+    const admin = adminClient();
+    if (['requests', 'applications', 'reviews', 'followers'].includes(k)) {
+      const { data: row } = await admin.from('profiles').select('email_prefs').eq('id', u).maybeSingle();
+      const { error: e2 } = await admin.from('profiles').update({ email_prefs: { ...((row?.email_prefs as Record<string, unknown> | null) ?? {}), [k]: false } }).eq('id', u);
+      if (e2) throw e2;
+      res.status(200).send(page('<h1>Done</h1><p>You will no longer get this kind of email. You can choose your emails in Kezzo → Settings.</p><p>C’est fait. Vous ne recevrez plus ce type de courriel. Vous pouvez choisir vos courriels dans Kezzo → Réglages.</p>'));
+      return;
+    }
+    const { error } = await admin.from('profiles').update({ email_messages: false }).eq('id', u);
     if (error) throw error;
     res.status(200).send(page('<h1>Done</h1><p>You will no longer get emails about new messages. You can turn them back on in Kezzo → Profile → Settings.</p><p>C’est fait. Vous ne recevrez plus de courriels pour les nouveaux messages. Vous pouvez les réactiver dans Kezzo → Profil → Paramètres.</p>'));
   } catch (err) {

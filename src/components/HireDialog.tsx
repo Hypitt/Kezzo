@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { creatorError, creatorWords, uploadPicture } from '../lib/creators';
+import { notifyEvent } from '../lib/notifyEvent';
 import { isSafe } from '../lib/moderation';
 import { publicUrl } from '../lib/storage';
 import { useAuth } from '../state/Auth';
@@ -32,12 +33,13 @@ export function HireDialog({ creatorId, serviceId, serviceTitle, onClose, onSent
     setMsg('');
     if (!isSafe(`${d.need} ${d.description} ${d.extra}`)) return toast(w.err, 'error');
     setBusy(true);
-    const { error } = await supabase.rpc('create_creator_request', {
+    const { data: newId, error } = await supabase.rpc('create_creator_request', {
       p_creator: creatorId, p_service: serviceId, p_need: d.need, p_description: d.description, p_deadline: d.deadline || null, p_location: d.location,
       p_budget: d.budget === '' ? null : Number(d.budget), p_currency: d.currency.trim().toUpperCase(), p_deliverables: d.count === '' ? null : Number(d.count), p_attachments: files, p_extra: d.extra,
     });
     setBusy(false);
     if (error) { setMsg(creatorError(lang, error.message)); return toast(creatorError(lang, error.message), 'error'); }
+    if (typeof newId === 'string') notifyEvent('request', newId);
     toast(w.hireSent);
     onSent();
   };

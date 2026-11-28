@@ -25,6 +25,7 @@ export interface Profile extends PublicProfile {
   language: Lang;
   dm_policy: 'everyone' | 'followers' | 'nobody';
   email_messages: boolean;
+  email_prefs?: Record<string, boolean>;
   show_on_home: boolean;
   cover_url: string | null;
   created_at: string;
