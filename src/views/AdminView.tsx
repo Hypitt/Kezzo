@@ -1,3 +1,4 @@
+import { FEATURES } from '../lib/features';
 import { AdminReferrals } from './AdminReferrals';
 import { AdminPremium } from './AdminPremium';
 import { AdminCreators } from './AdminCreators';
@@ -569,22 +570,32 @@ export function AdminView({ tab }: { tab?: string }) {
     );
   }
 
-  const TABS: Array<[string, string]> = [
-    ['overview', a.tabOverview], ['reports', a.tabReports], ['users', a.tabUsers], ['content', a.tabContent],
-    ['contests', a.tabContests], ['analytics', a.tabAnalytics], ['site', a.tabSite], ['team', a.tabTeam], ['referrals', REFERRAL_ADMIN[lang === 'fr' ? 'fr' : 'en'].tab], ['premium', 'Premium'], ['creators', lang === 'fr' ? 'Créateurs' : 'Creators'], ['log', a.tabLog],
+  const fr = lang === 'fr';
+  const GROUPS_A: Array<{ name: string; tabs: Array<[string, string]> }> = [
+    { name: fr ? 'Général' : 'General', tabs: [['overview', a.tabOverview], ['analytics', a.tabAnalytics]] },
+    { name: fr ? 'Modération' : 'Moderation', tabs: [['reports', a.tabReports], ['users', a.tabUsers], ['content', a.tabContent]] },
+    { name: fr ? 'Communauté' : 'Community', tabs: [['creators', fr ? 'Créateurs' : 'Creators'], ['contests', a.tabContests], ['referrals', REFERRAL_ADMIN[fr ? 'fr' : 'en'].tab]] },
+    ...(FEATURES.premium ? [{ name: fr ? 'Argent' : 'Money', tabs: [['premium', 'Premium'] as [string, string]] }] : []),
+    { name: fr ? 'Site et équipe' : 'Site & team', tabs: [['site', a.tabSite], ['team', a.tabTeam], ['log', a.tabLog]] },
   ];
+  const TABS: Array<[string, string]> = GROUPS_A.flatMap((g) => g.tabs);
   const current = TABS.some(([k]) => k === tab) ? (tab as string) : 'overview';
   const open = (t: string) => go('admin', t);
 
   return (
     <div className="space-y-4">
       <PageHeader title={a.title} sub={a.sub} />
-      <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label={a.title}>
-        {TABS.map(([k, label]) => (
-          <Chip key={k} active={current === k} onClick={() => open(k)}>
-            {label}
-            {k === 'reports' && pending > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white">{pending}</span>}
-          </Chip>
+      <nav className="card space-y-2 p-3" aria-label={a.title}>
+        {GROUPS_A.map((g) => (
+          <div key={g.name} className="flex flex-wrap items-center gap-2">
+            <span className="w-full text-[11px] font-semibold uppercase tracking-wide text-zinc-500 sm:w-28">{g.name}</span>
+            {g.tabs.map(([k, label]) => (
+              <Chip key={k} active={current === k} onClick={() => open(k)}>
+                {label}
+                {k === 'reports' && pending > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white">{pending}</span>}
+              </Chip>
+            ))}
+          </div>
         ))}
       </nav>
       {current === 'overview' && <AdminOverview onTab={open} />}
@@ -596,7 +607,7 @@ export function AdminView({ tab }: { tab?: string }) {
       {current === 'site' && <SiteTab />}
       {current === 'team' && <AdminTeam />}
       {current === 'referrals' && <AdminReferrals />}
-      {current === 'premium' && <AdminPremium />}
+      {current === 'premium' && FEATURES.premium && <AdminPremium />}
       {current === 'creators' && <AdminCreators />}
       {current === 'log' && <AdminLog />}
     </div>

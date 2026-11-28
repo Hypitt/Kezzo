@@ -1,8 +1,9 @@
+import { MAX_UPLOAD_MB } from '../lib/upload';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import {
-  AVAILABLE_FOR, LOOKING_FOR, SOCIALS, VIS_KEYS, catName, creatorError, creatorWords, csvTitle, csv, isVisible, uploadPicture,
+  AVAILABLE_FOR, LOOKING_FOR, SOCIALS, VIS_KEYS, catName, creatorError, creatorWords, csvTitle, csv, isVisible, uploadPicture, uploadMedia,
   type Category, type MyProfile, type PortfolioItem, type RequestRow, type Service,
 } from '../lib/creators';
 import { formatPrice } from '../lib/market';
@@ -248,6 +249,7 @@ function PortfolioTab({ uid, items, onChanged, fail }: { uid: string; items: Por
   const [d, setD] = useState({ kind: 'photo', title: '', description: '', link: '', post_id: '', brand: '', year: '', pub: true });
   const [path, setPath] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pct, setPct] = useState<number | null>(null);
   useEffect(() => { void supabase.from('posts').select('id, title, kind').eq('author_id', uid).in('kind', ['video', 'audio']).order('created_at', { ascending: false }).limit(30).then(({ data }) => setPosts((data as typeof posts | null) ?? [])); }, [uid]);
 
   const pick = async (f: File | undefined) => {
@@ -256,12 +258,18 @@ function PortfolioTab({ uid, items, onChanged, fail }: { uid: string; items: Por
     try { setPath(await uploadPicture(f, uid)); } catch { toast(w.err, 'error'); }
     setBusy(false);
   };
+  const pickMedia = async (f: File | undefined) => {
+    if (!f || (d.kind !== 'video' && d.kind !== 'audio')) return;
+    setBusy(true); setPct(0);
+    try { setPath(await uploadMedia(f, uid, d.kind, setPct)); } catch (err) { toast(err instanceof Error && err.message === 'too_big' ? (lang === 'fr' ? `Fichier trop lourd (max ${MAX_UPLOAD_MB} Mo).` : `File too large (max ${MAX_UPLOAD_MB} MB).`) : w.err, 'error'); }
+    setBusy(false); setPct(null);
+  };
   const add = async (e: FormEvent) => {
     e.preventDefault();
     if (!isSafe(`${d.title} ${d.description} ${d.brand}`)) return toast(w.err, 'error');
     setBusy(true);
     const { error } = await supabase.from('creator_portfolio').insert({
-      owner_id: uid, kind: d.kind, title: d.title.trim(), description: d.description.trim(), media_path: d.kind === 'photo' ? path : null, link: d.link.trim() || null,
+      owner_id: uid, kind: d.kind, title: d.title.trim(), description: d.description.trim(), media_path: d.kind === 'work' ? null : path, link: d.link.trim() || null,
       post_id: d.post_id || null, brand: d.brand.trim(), year: d.year ? Number(d.year) : null, public: d.pub,
     });
     setBusy(false);
@@ -284,7 +292,7 @@ function PortfolioTab({ uid, items, onChanged, fail }: { uid: string; items: Por
     <div className="space-y-3">
       <form className="card space-y-2 text-sm text-zinc-900" onSubmit={add}>
         <h2 className="text-sm font-semibold">{w.addItem}</h2>
-        <div className="flex flex-wrap gap-2">{(['photo', 'video', 'audio', 'work'] as const).map((k) => <Chip key={k} active={d.kind === k} onClick={() => setD({ ...d, kind: k })}>{w.itemKind[k]}</Chip>)}</div>
+        <div className="flex flex-wrap gap-2">{(['photo', 'video', 'audio', 'work'] as const).map((k) => <Chip key={k} active={d.kind === k} onClick={() => { setD({ ...d, kind: k }); setPath(null); }}>{w.itemKind[k]}</Chip>)}</div>
         <input className="input w-full" placeholder={w.fTitle} aria-label={w.fTitle} value={d.title} maxLength={120} onChange={(e) => setD({ ...d, title: e.target.value })} />
         {d.kind === 'photo' && (
           <div className="flex items-center gap-2">
@@ -294,6 +302,11 @@ function PortfolioTab({ uid, items, onChanged, fail }: { uid: string; items: Por
         )}
         {mediaKind && (
           <>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="btn btn-ghost btn-sm cursor-pointer">{d.kind === 'video' ? (lang === 'fr' ? 'Envoyer une vidéo' : 'Upload a video') : (lang === 'fr' ? 'Envoyer un audio' : 'Upload audio')}<input type="file" accept={`${d.kind}/*`} className="sr-only" disabled={busy} onChange={(e) => { void pickMedia(e.target.files?.[0]); e.target.value = ''; }} /></label>
+              {pct !== null && <span className="text-xs text-zinc-600" role="status">{pct}%</span>}
+              {path && pct === null && <span className="text-xs text-green-700">{lang === 'fr' ? 'Fichier prêt' : 'File ready'}</span>}
+            </div>
             {posts.filter((p) => p.kind === d.kind).length > 0 && <select className="input w-full" aria-label={w.fFromPost} value={d.post_id} onChange={(e) => setD({ ...d, post_id: e.target.value })}><option value="">{w.fFromPost}</option>{posts.filter((p) => p.kind === d.kind).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>}
             <input className="input w-full" type="url" placeholder={w.fLink} aria-label={w.fLink} value={d.link} maxLength={250} onChange={(e) => setD({ ...d, link: e.target.value })} />
             <p className="-mt-1 text-xs text-zinc-500">{w.fLinkHint}</p>
@@ -308,12 +321,12 @@ function PortfolioTab({ uid, items, onChanged, fail }: { uid: string; items: Por
         )}
         <textarea className="input w-full" rows={2} placeholder={w.fDesc} aria-label={w.fDesc} value={d.description} maxLength={600} onChange={(e) => setD({ ...d, description: e.target.value })} />
         <label className="flex items-center gap-2"><input type="checkbox" checked={d.pub} onChange={(e) => setD({ ...d, pub: e.target.checked })} />{w.fPublic}</label>
-        <button className="btn btn-primary w-full" disabled={busy || (d.kind === 'photo' && !path) || (mediaKind && !d.link.trim() && !d.post_id) || (d.kind === 'work' && d.title.trim().length < 2)}>{w.addBtn}</button>
+        <button className="btn btn-primary w-full" disabled={busy || (d.kind === 'photo' && !path) || (mediaKind && !path && !d.link.trim() && !d.post_id) || (d.kind === 'work' && d.title.trim().length < 2)}>{w.addBtn}</button>
       </form>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((it) => (
           <div key={it.id} className="card space-y-1 p-2 text-xs text-zinc-900">
-            {it.media_path ? <img src={publicUrl('media-public', it.media_path)} alt="" className="aspect-square w-full rounded-lg object-cover" /> : <div className="flex aspect-square items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">{w.itemKind[it.kind]}</div>}
+            {it.media_path && it.kind === 'video' ? <video src={publicUrl('media-public', it.media_path)} preload="metadata" muted playsInline className="aspect-square w-full rounded-lg bg-black object-cover" /> : it.media_path && it.kind === 'audio' ? <div className="flex aspect-square items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">{w.itemKind.audio}</div> : it.media_path ? <img src={publicUrl('media-public', it.media_path)} alt="" className="aspect-square w-full rounded-lg object-cover" /> : <div className="flex aspect-square items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">{w.itemKind[it.kind]}</div>}
             <p className="truncate font-medium">{it.title || w.itemKind[it.kind]}</p>
             <div className="flex flex-wrap gap-1">
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => void togglePublic(it)}>{it.public ? <Eye className="h-3.5 w-3.5" aria-label={w.fPublic} /> : <EyeOff className="h-3.5 w-3.5" aria-label={w.fPublic} />}</button>

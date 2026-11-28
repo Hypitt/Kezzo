@@ -1,9 +1,7 @@
 import { REFERRAL } from '../lib/referralText';
-import { PREMIUM } from '../lib/premiumText';
 import { creatorWords } from '../lib/creators';
-import { ORDERS, TRUST_WORDS } from '../lib/ordersText';
 import { useEffect, useState } from 'react';
-import { Crown, Gift, Palette, Receipt, LogOut, Settings, X, type LucideIcon } from 'lucide-react';
+import { Gift, Palette, LogOut, Settings, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { useI18n } from '../state/I18n';
 import { useRouter } from '../state/Router';
@@ -20,7 +18,6 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const [admin, setAdmin] = useState(false);
   const uid = user?.id;
   const [creatorAlerts, setCreatorAlerts] = useState(0);
-  const [alerts, setAlerts] = useState<{ orders: number; premium_days: number | null }>({ orders: 0, premium_days: null });
 
   useEffect(() => {
     if (!uid) { setAdmin(false); return; }
@@ -30,7 +27,6 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   useEffect(() => {
     if (!open || !uid) return;
     void supabase.rpc('creator_alerts').then(({ data }) => setCreatorAlerts(typeof data === 'number' ? data : 0));
-    void supabase.rpc('my_alerts').then(({ data }) => { if (data) setAlerts(data as { orders: number; premium_days: number | null }); });
   }, [open, uid]);
 
   useEffect(() => {
@@ -78,7 +74,7 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <Avatar p={profile} size={40} />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-zinc-900">{profile.display_name || profile.handle}</span>
-                <span className="block truncate text-xs text-zinc-500">@{profile.handle}</span>
+                <span className="block truncate text-xs text-accent">{lang === 'fr' ? 'Voir votre profil' : 'View your profile'}</span>
               </span>
             </button>
           ) : (
@@ -86,26 +82,13 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           )}
 
           {user && (
-            <button type="button" onClick={() => open_('invite')} className="mb-3 flex w-full items-center gap-3 rounded-lg border border-accent/40 bg-accent/5 p-3 text-left text-sm font-semibold text-zinc-900 hover:bg-accent/10">
-              <Gift className="h-5 w-5 text-accent" aria-hidden="true" />{REFERRAL[lang].nav}
+            <button type="button" onClick={() => open_('invite')} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-50">
+              <Gift className="h-4 w-4 shrink-0" aria-hidden="true" />{REFERRAL[lang].nav}
             </button>
           )}
           {user && (
-            <button type="button" onClick={() => open_('premium')} className="mb-3 flex w-full items-center gap-3 rounded-lg border border-accent/40 bg-accent/5 p-3 text-left text-sm font-semibold text-zinc-900 hover:bg-accent/10">
-              <Crown className="h-5 w-5 text-accent" aria-hidden="true" />{PREMIUM[lang].nav}
-              {alerts.premium_days !== null && alerts.premium_days <= 7 && <span className="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-semibold text-white">{TRUST_WORDS[lang].soon}</span>}
-            </button>
-          )}
-          {user && (
-            <button type="button" onClick={() => open_('orders')} className="mb-3 flex w-full items-center gap-3 rounded-lg border border-zinc-300 bg-white p-3 text-left text-sm font-semibold text-zinc-900 hover:bg-zinc-50">
-              <Receipt className="h-5 w-5 text-accent" aria-hidden="true" />{ORDERS[lang].nav}
-              {alerts.orders > 0 && <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white">{alerts.orders}</span>}
-            </button>
-          )}
-
-          {user && (
-            <button type="button" onClick={() => open_('creators', 'me')} className="mb-3 flex w-full items-center gap-3 rounded-lg border border-zinc-300 bg-white p-3 text-left text-sm font-semibold text-zinc-900 hover:bg-zinc-50">
-              <Palette className="h-5 w-5 text-accent" aria-hidden="true" />{creatorWords(lang).myDash}
+            <button type="button" onClick={() => open_('creators', 'me')} className="mb-3 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-50">
+              <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />{creatorWords(lang).myDash}
               {creatorAlerts > 0 && <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white">{creatorAlerts}</span>}
             </button>
           )}

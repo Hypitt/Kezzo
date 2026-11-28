@@ -118,6 +118,13 @@ export function CreatorPage({ id }: { id: string }) {
                   {href && <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-xs text-accent"><ExternalLink className="h-3 w-3" aria-hidden="true" />{w.watch}</a>}
                 </div>
               );
+              if ((it.kind === 'video' || it.kind === 'audio') && it.media_path) return (
+                <div key={it.id} className="card col-span-2 space-y-1 p-2 text-xs text-zinc-900 sm:col-span-3">
+                  {it.title && <p className="font-medium">{it.title}</p>}
+                  {it.kind === 'video' ? <video src={publicUrl('media-public', it.media_path)} controls playsInline preload="metadata" className="aspect-video w-full rounded-lg bg-black" /> : <audio src={publicUrl('media-public', it.media_path)} controls preload="none" className="w-full" />}
+                  {it.description && <p className="text-zinc-600">{it.description}</p>}
+                </div>
+              );
               const emb = embedFor(it.link);
               const pm = it.post_id ? media[it.post_id] : undefined;
               if (emb) return (

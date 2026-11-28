@@ -31,7 +31,7 @@ const EN: PremiumWords = {
   refL: 'Transaction reference', refPh: 'The code from your payment message', noteL: 'Note (optional)', send: 'I have paid, send for approval', sending: 'Sending…',
   results: { ok: 'Sent. An admin will check your payment.', no_price: 'This price is not available.', duplicate: 'This reference was already used.', pending: 'You already have a payment waiting for approval.' },
   historyT: 'Your payments', statuses: { pending: 'Waiting', approved: 'Approved', rejected: 'Rejected' }, reason: 'Reason', cancel: 'Cancel',
-  limitHit: { live_rooms: 'You reached your live-room limit for this month. Premium raises it.', listings: 'You reached your listing limit. Premium raises it.', vsla_groups: 'You reached your savings-group limit. Premium raises it.', vsla_members: 'This group reached its member limit.' },
+  limitHit: { live_rooms: 'You reached your live-room limit for this month.', listings: 'You reached your listing limit.', vsla_groups: 'You reached your savings-group limit.', vsla_members: 'This group reached its member limit.' },
 };
 const FR: PremiumWords = {
   nav: 'Premium', title: 'Kezzo Premium', sub: 'Le social, la marketplace et les groupes d’épargne restent gratuits. Premium ajoute les outils de paiement direct et des limites plus hautes pour vendeurs et créateurs.', err: 'Une erreur est survenue. Réessayez.', done: 'Fait.',
@@ -50,7 +50,7 @@ const FR: PremiumWords = {
   refL: 'Référence de la transaction', refPh: 'Le code du message de paiement', noteL: 'Note (facultatif)', send: 'J’ai payé, envoyer pour approbation', sending: 'Envoi…',
   results: { ok: 'Envoyé. Un admin va vérifier votre paiement.', no_price: 'Ce prix n’est pas disponible.', duplicate: 'Cette référence a déjà été utilisée.', pending: 'Vous avez déjà un paiement en attente d’approbation.' },
   historyT: 'Vos paiements', statuses: { pending: 'En attente', approved: 'Approuvé', rejected: 'Rejeté' }, reason: 'Motif', cancel: 'Annuler',
-  limitHit: { live_rooms: 'Vous avez atteint votre limite de salons live ce mois-ci. Premium l’augmente.', listings: 'Vous avez atteint votre limite d’annonces. Premium l’augmente.', vsla_groups: 'Vous avez atteint votre limite de groupes d’épargne. Premium l’augmente.', vsla_members: 'Ce groupe a atteint sa limite de membres.' },
+  limitHit: { live_rooms: 'Vous avez atteint votre limite de salons live ce mois-ci.', listings: 'Vous avez atteint votre limite d’annonces.', vsla_groups: 'Vous avez atteint votre limite de groupes d’épargne.', vsla_members: 'Ce groupe a atteint sa limite de membres.' },
 };
 const ES: PremiumWords = {
   nav: 'Premium', title: 'Kezzo Premium', sub: 'Lo social, el mercado y los grupos de ahorro siguen siendo gratis. Premium añade pagos directos y límites más altos para vendedores y creadores.', err: 'Algo salió mal. Inténtalo de nuevo.', done: 'Listo.',
@@ -69,7 +69,7 @@ const ES: PremiumWords = {
   refL: 'Referencia de la transacción', refPh: 'El código del mensaje de pago', noteL: 'Nota (opcional)', send: 'Ya pagué, enviar para aprobación', sending: 'Enviando…',
   results: { ok: 'Enviado. Un admin revisará tu pago.', no_price: 'Este precio no está disponible.', duplicate: 'Esta referencia ya fue usada.', pending: 'Ya tienes un pago esperando aprobación.' },
   historyT: 'Tus pagos', statuses: { pending: 'En espera', approved: 'Aprobado', rejected: 'Rechazado' }, reason: 'Motivo', cancel: 'Cancelar',
-  limitHit: { live_rooms: 'Llegaste al límite de salas en vivo de este mes. Premium lo aumenta.', listings: 'Llegaste a tu límite de anuncios. Premium lo aumenta.', vsla_groups: 'Llegaste a tu límite de grupos de ahorro. Premium lo aumenta.', vsla_members: 'Este grupo llegó a su límite de miembros.' },
+  limitHit: { live_rooms: 'Llegaste al límite de salas en vivo de este mes.', listings: 'Llegaste a tu límite de anuncios.', vsla_groups: 'Llegaste a tu límite de grupos de ahorro.', vsla_members: 'Este grupo llegó a su límite de miembros.' },
 };
 const PT: PremiumWords = {
   nav: 'Premium', title: 'Kezzo Premium', sub: 'O social, o mercado e os grupos de poupança continuam grátis. O Premium adiciona pagamentos diretos e limites maiores para vendedores e criadores.', err: 'Algo deu errado. Tente de novo.', done: 'Pronto.',
@@ -88,7 +88,7 @@ const PT: PremiumWords = {
   refL: 'Referência da transação', refPh: 'O código da mensagem de pagamento', noteL: 'Nota (opcional)', send: 'Já paguei, enviar para aprovação', sending: 'Enviando…',
   results: { ok: 'Enviado. Um admin vai conferir seu pagamento.', no_price: 'Este preço não está disponível.', duplicate: 'Esta referência já foi usada.', pending: 'Você já tem um pagamento aguardando aprovação.' },
   historyT: 'Seus pagamentos', statuses: { pending: 'Aguardando', approved: 'Aprovado', rejected: 'Rejeitado' }, reason: 'Motivo', cancel: 'Cancelar',
-  limitHit: { live_rooms: 'Você atingiu o limite de salas ao vivo deste mês. O Premium aumenta.', listings: 'Você atingiu o limite de anúncios. O Premium aumenta.', vsla_groups: 'Você atingiu o limite de grupos de poupança. O Premium aumenta.', vsla_members: 'Este grupo atingiu o limite de membros.' },
+  limitHit: { live_rooms: 'Você atingiu o limite de salas ao vivo deste mês.', listings: 'Você atingiu o limite de anúncios.', vsla_groups: 'Você atingiu o limite de grupos de poupança.', vsla_members: 'Este grupo atingiu o limite de membros.' },
 };
 const HI: PremiumWords = {
   nav: 'प्रीमियम', title: 'Kezzo प्रीमियम', sub: 'सोशल, मार्केटप्लेस और बचत समूह मुफ़्त रहते हैं। प्रीमियम विक्रेताओं और क्रिएटर्स के लिए सीधा भुगतान और ऊँची सीमाएँ जोड़ता है।', err: 'कुछ गलत हो गया। फिर कोशिश करें।', done: 'हो गया।',

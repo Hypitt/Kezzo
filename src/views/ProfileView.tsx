@@ -1,3 +1,4 @@
+import { FEATURES } from '../lib/features';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Pencil } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -190,14 +191,11 @@ function ProfileBody({ targetId, own, mine }: { targetId: string; own: boolean; 
       </section>
       {viewStatus && <StatusViewer person={profile} onClose={() => setViewStatus(false)} />}
       {own && (
-        <div className="card space-y-2">
-          <h2 className="text-sm font-semibold">{GUIDE[lang].cardT}</h2>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('creators', 'me')}>{creatorWords(lang).myDash}</button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => go('premium')}>{GUIDE[lang].cardGoPremium}</button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders', 'methods')}>{GUIDE[lang].cardGetPaid}</button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders')}>{GUIDE[lang].cardOrders}</button>
-          </div>
+        <div className="card flex flex-wrap gap-2">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('creators', 'me')}>{creatorWords(lang).myDash}</button>
+          {FEATURES.premium && <button type="button" className="btn btn-primary btn-sm" onClick={() => go('premium')}>{GUIDE[lang].cardGoPremium}</button>}
+          {FEATURES.orders && <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders', 'methods')}>{GUIDE[lang].cardGetPaid}</button>}
+          {FEATURES.orders && <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders')}>{GUIDE[lang].cardOrders}</button>}
         </div>
       )}
       {own && <OwnSettings profile={profile} />}
