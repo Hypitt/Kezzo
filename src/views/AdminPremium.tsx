@@ -22,7 +22,7 @@ interface Member { user_id: string; name: string; handle: string; status: string
 interface Limit { plan: string; key: string; value: number }
 interface Price { id: string; country: string; currency: string; duration: string; amount: number; active: boolean }
 interface Account { id: string; country: string; method: string; account_name: string; account_number: string; instructions: string; active: boolean; pay_link: string; qr_data: string }
-const KEYS = ['listings', 'payment_methods', 'live_rooms_month', 'live_minutes', 'vsla_groups', 'vsla_members', 'featured_month', 'export'];
+const KEYS = ['listings', 'payment_methods', 'live_rooms_month', 'live_minutes', 'vsla_groups', 'vsla_members', 'featured_month', 'export', 'creator_services', 'creator_portfolio'];
 
 /** Admin → Premium: approve payments, see subscribers, edit limits, country prices and Kezzo's collection accounts. */
 export function AdminPremium() {

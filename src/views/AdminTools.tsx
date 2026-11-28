@@ -26,12 +26,12 @@ const when = (iso: string, lang: string) => new Date(iso).toLocaleString(lang, {
 function useOpen() {
   const { go } = useRouter();
   return (type: string, id: string, postId?: string | null) => {
-    const map: Record<string, Tab> = { post: 'post', profile: 'profile', battle: 'battles', group: 'groups', opportunity: 'opportunities', listing: 'market' };
+    const map: Record<string, Tab> = { post: 'post', profile: 'profile', battle: 'battles', group: 'groups', opportunity: 'opportunities', listing: 'market', creator: 'creators' };
     if (type === 'comment' && postId) return go('post', postId);
     if (map[type]) go(map[type], id);
   };
 }
-const canOpen = (type: string, postId?: string | null) => ['post', 'profile', 'battle', 'group', 'opportunity'].includes(type) || (type === 'comment' && Boolean(postId));
+const canOpen = (type: string, postId?: string | null) => ['post', 'profile', 'battle', 'group', 'opportunity', 'creator'].includes(type) || (type === 'comment' && Boolean(postId));
 
 function Row({ children }: { children: ReactNode }) {
   return <li className={`${card} flex flex-wrap items-center gap-x-3 gap-y-2`}>{children}</li>;
@@ -122,6 +122,14 @@ export function AdminReports({ onChanged }: { onChanged: () => void }) {
     if (error) return toast(a.err, 'error');
     refresh();
   };
+  const hideCreator = async (r: ReportRow) => {
+    if (!window.confirm(a.removeAsk)) return;
+    const { error } = await supabase.rpc('admin_creator_set', { p_user: r.target_id, p_hidden: true, p_featured: false, p_days: null });
+    if (error) return toast(a.err, 'error');
+    await supabase.rpc('admin_resolve_reports', { p_type: r.target_type, p_id: r.target_id, p_resolution: 'removed' });
+    toast(a.done);
+    refresh();
+  };
   const remove = async (r: ReportRow) => {
     if (!window.confirm(a.removeAsk)) return;
     const { error } = await supabase.rpc('admin_remove_content', { p_type: r.target_type, p_id: r.target_id, p_reason: r.reason });
@@ -156,7 +164,8 @@ export function AdminReports({ onChanged }: { onChanged: () => void }) {
               <div className="flex flex-wrap gap-2">
                 {canOpen(r.target_type) && r.preview !== null && <button type="button" className="btn btn-ghost btn-sm" onClick={() => open(r.target_type, r.target_id)}>{a.view}</button>}
                 {!r.resolved && <button type="button" className="btn btn-ghost btn-sm" onClick={() => void dismiss(r)}><Check className="h-4 w-4" aria-hidden="true" />{a.dismiss}</button>}
-                {!r.resolved && r.target_type !== 'profile' && r.preview !== null && <button type="button" className="btn btn-ghost btn-sm text-red-600" onClick={() => void remove(r)}><Trash2 className="h-4 w-4" aria-hidden="true" />{a.remove}</button>}
+                {!r.resolved && r.target_type !== 'profile' && r.target_type !== 'creator' && r.preview !== null && <button type="button" className="btn btn-ghost btn-sm text-red-600" onClick={() => void remove(r)}><Trash2 className="h-4 w-4" aria-hidden="true" />{a.remove}</button>}
+                {!r.resolved && r.target_type === 'creator' && <button type="button" className="btn btn-ghost btn-sm text-red-600" onClick={() => void hideCreator(r)}><Trash2 className="h-4 w-4" aria-hidden="true" />{a.remove}</button>}
                 {!r.resolved && r.owner_id && <RestrictButtons userId={r.owner_id} status={r.owner_status} onDone={refresh} />}
               </div>
             </Row>

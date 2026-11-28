@@ -1,4 +1,4 @@
-import { Gamepad2, Store, Briefcase, CalendarDays, Home, MessageCircle, PlusCircle, Radio, Search, Swords, Image as ImageIcon, User, Users, Trophy, CalendarCheck, PiggyBank, Gift, Crown, Receipt, type LucideIcon } from 'lucide-react';
+import { Gamepad2, Store, Briefcase, CalendarDays, Home, MessageCircle, PlusCircle, Radio, Search, Swords, Image as ImageIcon, User, Users, Trophy, CalendarCheck, PiggyBank, Gift, Crown, Receipt, Palette, type LucideIcon } from 'lucide-react';
 import type { Key } from './i18n';
 import type { Lang } from './types';
 import type { Tab } from '../state/Router';
@@ -8,13 +8,14 @@ import { FOOTBALL } from './footballText';
 import { REFERRAL } from './referralText';
 import { PREMIUM } from './premiumText';
 import { ORDERS } from './ordersText';
+import { creatorWords } from './creators';
 
 /** The app menu groups related pages. Every page is still its own address (#/search, #/battles ...); nothing was removed. */
 export interface NavGroup { id: string; icon: LucideIcon; tabs: Tab[]; name: Key | Record<Lang, string> }
 
 export const GROUPS: NavGroup[] = [
   { id: 'explore', icon: Home, tabs: ['home', 'search', 'media'], name: { en: 'Explore', fr: 'Explorer', es: 'Explorar', pt: 'Explorar', hi: 'एक्सप्लोर' } },
-  { id: 'community', icon: CalendarDays, tabs: ['market', 'opportunities', 'community'], name: { en: 'Community', fr: 'Communauté', es: 'Comunidad', pt: 'Comunidade', hi: 'समुदाय' } },
+  { id: 'community', icon: CalendarDays, tabs: ['market', 'creators', 'opportunities', 'community'], name: { en: 'Community', fr: 'Communauté', es: 'Comunidad', pt: 'Comunidade', hi: 'समुदाय' } },
   { id: 'create', icon: PlusCircle, tabs: ['create'], name: 'nav_create' },
   { id: 'arena', icon: Swords, tabs: ['football', 'contest', 'battles'], name: { en: 'Arena', fr: 'Arène', es: 'Arena', pt: 'Arena', hi: 'अरेना' } },
   { id: 'connect', icon: Users, tabs: ['vsla', 'messages', 'groups'], name: { en: 'Chat', fr: 'Discussion', es: 'Chat', pt: 'Chat', hi: 'चैट' } },
@@ -23,7 +24,7 @@ export const GROUPS: NavGroup[] = [
 
 export const TAB_ICON: Partial<Record<Tab, LucideIcon>> = {
   home: Home, search: Search, media: ImageIcon, battles: Swords, live: Radio, contest: Trophy,
-  community: CalendarCheck, opportunities: Briefcase, market: Store, football: Gamepad2, groups: Users, vsla: PiggyBank, messages: MessageCircle, invite: Gift, premium: Crown, orders: Receipt,
+  community: CalendarCheck, opportunities: Briefcase, market: Store, football: Gamepad2, groups: Users, vsla: PiggyBank, messages: MessageCircle, invite: Gift, premium: Crown, orders: Receipt, creators: Palette,
 };
 
 const TAB_KEY: Partial<Record<Tab, Key>> = {
@@ -47,6 +48,7 @@ export function tabName(tab: Tab, lang: Lang, t: (k: Key) => string): string {
   if (tab === 'invite') return REFERRAL[lang].nav;
   if (tab === 'premium') return PREMIUM[lang].nav;
   if (tab === 'orders') return ORDERS[lang].nav;
+  if (tab === 'creators') return creatorWords(lang).title;
   if (tab === 'battles') return BATTLES_LIVE[lang];
   const k = TAB_KEY[tab];
   return k ? t(k) : tab;

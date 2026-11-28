@@ -1,8 +1,9 @@
 import { REFERRAL } from '../lib/referralText';
 import { PREMIUM } from '../lib/premiumText';
+import { creatorWords } from '../lib/creators';
 import { ORDERS, TRUST_WORDS } from '../lib/ordersText';
 import { useEffect, useState } from 'react';
-import { Crown, Gift, Receipt, LogOut, Settings, X, type LucideIcon } from 'lucide-react';
+import { Crown, Gift, Palette, Receipt, LogOut, Settings, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { useI18n } from '../state/I18n';
 import { useRouter } from '../state/Router';
@@ -18,6 +19,7 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const { route, go } = useRouter();
   const [admin, setAdmin] = useState(false);
   const uid = user?.id;
+  const [creatorAlerts, setCreatorAlerts] = useState(0);
   const [alerts, setAlerts] = useState<{ orders: number; premium_days: number | null }>({ orders: 0, premium_days: null });
 
   useEffect(() => {
@@ -27,6 +29,7 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
   useEffect(() => {
     if (!open || !uid) return;
+    void supabase.rpc('creator_alerts').then(({ data }) => setCreatorAlerts(typeof data === 'number' ? data : 0));
     void supabase.rpc('my_alerts').then(({ data }) => { if (data) setAlerts(data as { orders: number; premium_days: number | null }); });
   }, [open, uid]);
 
@@ -44,7 +47,7 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
   if (!open) return null;
   const active = groupOf(route.tab)?.id;
-  const open_ = (tab: Parameters<typeof go>[0]) => { go(tab); onClose(); };
+  const open_ = (tab: Parameters<typeof go>[0], id?: string) => { go(tab, id); onClose(); };
 
   const Row = ({ tab, Icon, current }: { tab: Parameters<typeof go>[0]; Icon?: LucideIcon; current: boolean }) => (
     <button
@@ -97,6 +100,13 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <button type="button" onClick={() => open_('orders')} className="mb-3 flex w-full items-center gap-3 rounded-lg border border-zinc-300 bg-white p-3 text-left text-sm font-semibold text-zinc-900 hover:bg-zinc-50">
               <Receipt className="h-5 w-5 text-accent" aria-hidden="true" />{ORDERS[lang].nav}
               {alerts.orders > 0 && <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white">{alerts.orders}</span>}
+            </button>
+          )}
+
+          {user && (
+            <button type="button" onClick={() => open_('creators', 'me')} className="mb-3 flex w-full items-center gap-3 rounded-lg border border-zinc-300 bg-white p-3 text-left text-sm font-semibold text-zinc-900 hover:bg-zinc-50">
+              <Palette className="h-5 w-5 text-accent" aria-hidden="true" />{creatorWords(lang).myDash}
+              {creatorAlerts > 0 && <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white">{creatorAlerts}</span>}
             </button>
           )}
 

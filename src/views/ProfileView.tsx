@@ -18,6 +18,7 @@ import { PayDialog } from '../components/PayDialog';
 import { SellerReviews } from '../components/Reviews';
 import { ORDERS } from '../lib/ordersText';
 import { GUIDE } from '../lib/premiumGuideText';
+import { creatorWords } from '../lib/creators';
 import { SignInCard } from '../components/AuthScreens';
 import { StatusViewer } from '../components/StatusViewer';
 import { useLegal } from '../state/Legal';
@@ -192,6 +193,7 @@ function ProfileBody({ targetId, own, mine }: { targetId: string; own: boolean; 
         <div className="card space-y-2">
           <h2 className="text-sm font-semibold">{GUIDE[lang].cardT}</h2>
           <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('creators', 'me')}>{creatorWords(lang).myDash}</button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => go('premium')}>{GUIDE[lang].cardGoPremium}</button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders', 'methods')}>{GUIDE[lang].cardGetPaid}</button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders')}>{GUIDE[lang].cardOrders}</button>

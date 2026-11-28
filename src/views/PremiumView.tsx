@@ -16,7 +16,7 @@ interface Account { id: string; country: string; method: string; account_name: s
 interface Pay { id: string; country: string; duration: string; currency: string; amount: number; reference: string; status: 'pending' | 'approved' | 'rejected'; reason: string; created_at: string }
 interface Limit { plan: string; key: string; value: number }
 
-const LIMIT_ORDER = ['listings', 'payment_methods', 'live_rooms_month', 'live_minutes', 'vsla_groups', 'vsla_members', 'featured_month', 'export'];
+const LIMIT_ORDER = ['listings', 'payment_methods', 'live_rooms_month', 'live_minutes', 'vsla_groups', 'vsla_members', 'featured_month', 'export', 'creator_services', 'creator_portfolio'];
 
 function Step({ n, title, hint, done, children }: { n: number; title: string; hint?: string; done?: boolean; children?: ReactNode }) {
   return (

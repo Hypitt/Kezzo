@@ -1,5 +1,6 @@
 import { AdminReferrals } from './AdminReferrals';
 import { AdminPremium } from './AdminPremium';
+import { AdminCreators } from './AdminCreators';
 import { REFERRAL_ADMIN } from '../lib/referralText';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Minus, RefreshCw, ShieldAlert, Table2 } from 'lucide-react';
@@ -570,7 +571,7 @@ export function AdminView({ tab }: { tab?: string }) {
 
   const TABS: Array<[string, string]> = [
     ['overview', a.tabOverview], ['reports', a.tabReports], ['users', a.tabUsers], ['content', a.tabContent],
-    ['contests', a.tabContests], ['analytics', a.tabAnalytics], ['site', a.tabSite], ['team', a.tabTeam], ['referrals', REFERRAL_ADMIN[lang === 'fr' ? 'fr' : 'en'].tab], ['premium', 'Premium'], ['log', a.tabLog],
+    ['contests', a.tabContests], ['analytics', a.tabAnalytics], ['site', a.tabSite], ['team', a.tabTeam], ['referrals', REFERRAL_ADMIN[lang === 'fr' ? 'fr' : 'en'].tab], ['premium', 'Premium'], ['creators', lang === 'fr' ? 'Créateurs' : 'Creators'], ['log', a.tabLog],
   ];
   const current = TABS.some(([k]) => k === tab) ? (tab as string) : 'overview';
   const open = (t: string) => go('admin', t);
@@ -596,6 +597,7 @@ export function AdminView({ tab }: { tab?: string }) {
       {current === 'team' && <AdminTeam />}
       {current === 'referrals' && <AdminReferrals />}
       {current === 'premium' && <AdminPremium />}
+      {current === 'creators' && <AdminCreators />}
       {current === 'log' && <AdminLog />}
     </div>
   );
