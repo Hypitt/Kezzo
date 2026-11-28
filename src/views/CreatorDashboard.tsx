@@ -20,7 +20,7 @@ import { Chip, Loading, PageHeader } from '../components/ui';
 type Part = 'overview' | 'profile' | 'portfolio' | 'services' | 'requests' | 'reviews' | 'boost' | 'settings';
 const BLANK: MyProfile = {
   user_id: '', stage_name: '', category: 'other_creative', subcats: [], bio: '', country: '', city: '', languages: [], skills: [], social: {}, experience: '', years_experience: null, starting_price: null, currency: '',
-  price_contact: true, availability: 'available', work_mode: 'both', areas_served: [], looking_for: [], cover_path: null, visibility: {}, published: false, hidden: false,
+  price_contact: true, availability: 'available', work_mode: 'both', areas_served: [], looking_for: [], cover_path: null, photo_path: null, visibility: {}, published: false, hidden: false,
 };
 const toggle = (list: string[], k: string): string[] => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
 
@@ -165,6 +165,12 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
     try { set('cover_path', await uploadPicture(f, uid)); } catch { toast(w.err, 'error'); }
     setBusy(false);
   };
+  const photo = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy(true);
+    try { set('photo_path', await uploadPicture(f, uid)); } catch { toast(w.err, 'error'); }
+    setBusy(false);
+  };
   const save = async (e: FormEvent) => {
     e.preventDefault();
     if (!isSafe(`${d.stage_name} ${d.bio} ${d.experience}`)) return toast(w.err, 'error');
@@ -173,7 +179,7 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
     const row = {
       user_id: uid, stage_name: d.stage_name.trim(), category: d.category, subcats: d.subcats.filter((s) => subs.some((x) => x.key === s)), bio: d.bio.trim(), country: d.country.trim(), city: d.city.trim(),
       languages: csvTitle(langs), skills: csv(skills, 15), social, experience: d.experience.trim(), years_experience: d.years_experience, starting_price: d.starting_price, currency: d.currency.trim().toUpperCase(),
-      price_contact: d.price_contact, areas_served: csv(areas, 15), looking_for: d.looking_for, cover_path: d.cover_path,
+      price_contact: d.price_contact, areas_served: csv(areas, 15), looking_for: d.looking_for, cover_path: d.cover_path, photo_path: d.photo_path ?? null,
     };
     const { user_id: _id, ...changes } = row;
     void _id;
@@ -201,6 +207,14 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
         <label className={label}>{w.hireCurrency}<input className="input mt-1 w-full" value={d.currency} maxLength={8} placeholder="USD" onChange={(e) => set('currency', e.target.value)} /></label>
       </div>
       <label className="flex items-center gap-2"><input type="checkbox" checked={d.price_contact} onChange={(e) => set('price_contact', e.target.checked)} />{w.fPriceContact}</label>
+      <div className="flex items-center gap-3">
+        {d.photo_path ? <img src={publicUrl('media-public', d.photo_path)} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-200 text-xs text-zinc-500">{lang === 'fr' ? 'Profil' : 'Photo'}</span>}
+        <div className="space-y-1">
+          <label className="btn btn-ghost btn-sm cursor-pointer">{lang === 'fr' ? 'Photo pour le marché créateurs' : 'Marketplace profile photo'}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void photo(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          <p className="text-xs text-zinc-500">{lang === 'fr' ? 'Différente de votre photo du profil social. Sans photo ici, votre photo sociale est utilisée.' : 'Can differ from your social profile picture. Without one, your social picture is used.'}</p>
+          {d.photo_path && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set('photo_path', null)}>{w.remove}</button>}
+        </div>
+      </div>
       <details className="rounded-lg border border-zinc-200 p-3">
         <summary className="cursor-pointer text-sm font-semibold">{w.moreDetails}</summary>
         <div className="mt-3 space-y-3">

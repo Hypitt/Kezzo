@@ -191,6 +191,7 @@ function ProfileBody({ targetId, own, mine }: { targetId: string; own: boolean; 
       {viewStatus && <StatusViewer person={profile} onClose={() => setViewStatus(false)} />}
       {own && (
         <div className="card flex flex-wrap gap-2">
+          <PictureButtons profile={profile} />
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('creators', 'me')}>{creatorWords(lang).myDash}</button>
           {FEATURES.premium && <button type="button" className="btn btn-primary btn-sm" onClick={() => go('premium')}>{GUIDE[lang].cardGoPremium}</button>}
           {FEATURES.orders && <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders', 'methods')}>{GUIDE[lang].cardGetPaid}</button>}
@@ -202,34 +203,13 @@ function ProfileBody({ targetId, own, mine }: { targetId: string; own: boolean; 
   );
 }
 
-export function OwnSettings({ profile }: { profile: Profile }) {
+/** Change the profile picture and the cover picture of the social profile. */
+export function PictureButtons({ profile }: { profile: Profile }) {
   const { user, updateProfile } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
-  const { openLegal } = useLegal();
-  const [editing, setEditing] = useState(false);
-  const [displayName, setDisplayName] = useState(profile.display_name);
-  const [bio, setBio] = useState(profile.bio);
-  const [generation, setGeneration] = useState(profile.generation);
-  const [dmPolicy, setDmPolicy] = useState(profile.dm_policy);
-  const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<null | 'avatar' | 'cover'>(null);
-
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!isSafe(displayName) || !isSafe(bio)) return toast(t('blocked_content'), 'error');
-    setSaving(true);
-    try {
-      await updateProfile({ display_name: displayName.trim(), bio: bio.trim(), generation, dm_policy: dmPolicy });
-      toast(t('profile_saved'));
-      setEditing(false);
-    } catch {
-      toast(t('error_generic'), 'error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
+  void profile;
   const uploadImage = async (file: File | undefined, kind: 'avatar' | 'cover') => {
     if (!file || !user) return;
     setUploading(kind);
@@ -255,7 +235,48 @@ export function OwnSettings({ profile }: { profile: Profile }) {
     }
     setUploading(null);
   };
+  return (
+    <div className="flex flex-wrap gap-2">
+      <label className="btn btn-ghost btn-sm cursor-pointer">
+        {uploading === 'avatar' && <Spinner />}
+        {t('change_avatar')}
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void uploadImage(e.target.files?.[0], 'avatar'); e.target.value = ''; }} />
+      </label>
+      <label className="btn btn-ghost btn-sm cursor-pointer">
+        {uploading === 'cover' && <Spinner />}
+        {t('change_cover')}
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void uploadImage(e.target.files?.[0], 'cover'); e.target.value = ''; }} />
+      </label>
+    </div>
+  );
+}
 
+export function OwnSettings({ profile }: { profile: Profile }) {
+  const { updateProfile } = useAuth();
+  const { t } = useI18n();
+  const { toast } = useToast();
+  const { openLegal } = useLegal();
+  const [editing, setEditing] = useState(false);
+  const [displayName, setDisplayName] = useState(profile.display_name);
+  const [bio, setBio] = useState(profile.bio);
+  const [generation, setGeneration] = useState(profile.generation);
+  const [dmPolicy, setDmPolicy] = useState(profile.dm_policy);
+  const [saving, setSaving] = useState(false);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!isSafe(displayName) || !isSafe(bio)) return toast(t('blocked_content'), 'error');
+    setSaving(true);
+    try {
+      await updateProfile({ display_name: displayName.trim(), bio: bio.trim(), generation, dm_policy: dmPolicy });
+      toast(t('profile_saved'));
+      setEditing(false);
+    } catch {
+      toast(t('error_generic'), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
       <section className="card space-y-3 !p-3 text-sm sm:!p-4" aria-label={t('settings')}>
@@ -263,18 +284,7 @@ export function OwnSettings({ profile }: { profile: Profile }) {
           <h2 className="text-base font-semibold">{t('settings')}</h2>
           {!editing && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{t('edit_profile')}</button>}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <label className="btn btn-ghost btn-sm cursor-pointer">
-            {uploading === 'avatar' && <Spinner />}
-            {t('change_avatar')}
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void uploadImage(e.target.files?.[0], 'avatar'); e.target.value = ''; }} />
-          </label>
-          <label className="btn btn-ghost btn-sm cursor-pointer">
-            {uploading === 'cover' && <Spinner />}
-            {t('change_cover')}
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void uploadImage(e.target.files?.[0], 'cover'); e.target.value = ''; }} />
-          </label>
-        </div>
+        <PictureButtons profile={profile} />
         <label className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm">
           <input
             type="checkbox"

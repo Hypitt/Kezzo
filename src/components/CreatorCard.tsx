@@ -1,5 +1,5 @@
 import { Crown, MapPin, Star } from 'lucide-react';
-import { creatorWords, type Card, type Category, catName } from '../lib/creators';
+import { creatorWords, type Card, type Category, catName, creatorAvatar } from '../lib/creators';
 import { formatPrice } from '../lib/market';
 import { publicUrl } from '../lib/storage';
 import { useI18n } from '../state/I18n';
@@ -20,7 +20,7 @@ export function CreatorCard({ c, cats }: { c: Card; cats: Category[] }) {
       {c.cover_path ? <img src={publicUrl('media-public', c.cover_path)} alt="" loading="lazy" className="h-28 w-full object-cover" /> : <div className="h-28 w-full bg-gradient-to-br from-accent/30 to-zinc-200" />}
       <div className="space-y-1.5 p-3">
         <div className="-mt-9 flex items-end gap-2">
-          <span className="rounded-full border-2 border-white"><Avatar p={{ display_name: name, avatar_url: c.avatar_url }} size={48} /></span>
+          <span className="rounded-full border-2 border-white"><Avatar p={{ display_name: name, avatar_url: creatorAvatar(c) }} size={48} /></span>
           {c.featured && <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-semibold text-white"><Crown className="h-3 w-3" aria-hidden="true" />{w.featured}</span>}
         </div>
         <p className="truncate text-sm font-semibold">{name}</p>

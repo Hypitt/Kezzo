@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Heart, MessageCircle, Music2, Play, Star } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { catName, creatorWords, type Card, type Category, type PortfolioItem, type Service } from '../lib/creators';
+import { catName, creatorWords, type Card, type Category, type PortfolioItem, type Service, creatorAvatar } from '../lib/creators';
 import { formatPrice } from '../lib/market';
 import { embedFor, gigWords } from '../lib/gigText';
 import { publicUrl } from '../lib/storage';
@@ -74,7 +74,7 @@ export function CreatorPage({ id }: { id: string }) {
         {card.cover_path ? <img src={publicUrl('media-public', card.cover_path)} alt="" className="h-40 w-full object-cover" /> : <div className="h-40 w-full bg-gradient-to-br from-accent/30 to-zinc-200" />}
         <div className="space-y-2 p-4">
           <div className="-mt-12 flex items-end justify-between gap-2">
-            <span className="rounded-full border-4 border-white"><Avatar p={{ display_name: name, avatar_url: card.avatar_url }} size={72} /></span>
+            <span className="rounded-full border-4 border-white"><Avatar p={{ display_name: name, avatar_url: creatorAvatar(card) }} size={72} /></span>
             <div className="flex gap-2">
               {!own && <button type="button" className="btn btn-ghost btn-sm" onClick={() => void toggleFav()} aria-pressed={card.is_fav}><Heart className={`h-4 w-4 ${card.is_fav ? 'fill-current text-red-600' : ''}`} aria-hidden="true" />{card.is_fav ? w.unsave : w.save}</button>}
               {!own && <ReportButton targetType="creator" targetId={id} />}

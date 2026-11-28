@@ -2,7 +2,7 @@ import type { Lang } from './types';
 import { compressImage } from './media';
 import { CREATOR_ES, CREATOR_PT, CREATOR_HI } from './creatorsI18n';
 import { fileExt } from './format';
-import { publicFilePath } from './storage';
+import { publicFilePath, publicUrl } from './storage';
 import { startUpload, MAX_UPLOAD_BYTES } from './upload';
 
 /** Creators & Artists marketplace: shared types, small option lists and words (English and French; other languages show English). */
@@ -14,7 +14,7 @@ export const REQUEST_STATUSES = ['new', 'quoted', 'accepted', 'delivered', 'comp
 
 export interface Category { key: string; parent: string | null; names: Record<string, string>; sort: number; enabled: boolean }
 export interface Card {
-  user_id: string; stage_name: string; handle: string; display_name: string; avatar_url: string | null; cover_path: string | null; category: string; subcats: string[]; bio: string;
+  user_id: string; stage_name: string; handle: string; display_name: string; avatar_url: string | null; photo_path?: string | null; cover_path: string | null; category: string; subcats: string[]; bio: string;
   country: string; city: string; languages: string[]; skills: string[]; social: Record<string, string>; experience: string; years_experience: number | null;
   starting_price: number | null; currency: string; price_contact: boolean; availability: 'available' | 'busy' | 'unavailable'; work_mode: 'remote' | 'in_person' | 'both';
   areas_served: string[]; looking_for: string[]; featured: boolean; created_at: string; avg_rating: number | null; review_count: number; is_fav: boolean;
@@ -22,7 +22,7 @@ export interface Card {
 export interface MyProfile {
   user_id: string; stage_name: string; category: string; subcats: string[]; bio: string; country: string; city: string; languages: string[]; skills: string[]; social: Record<string, string>;
   experience: string; years_experience: number | null; starting_price: number | null; currency: string; price_contact: boolean; availability: 'available' | 'busy' | 'unavailable';
-  work_mode: 'remote' | 'in_person' | 'both'; areas_served: string[]; looking_for: string[]; cover_path: string | null; visibility: Record<string, boolean>; published: boolean; hidden: boolean;
+  work_mode: 'remote' | 'in_person' | 'both'; areas_served: string[]; looking_for: string[]; cover_path: string | null; photo_path?: string | null; visibility: Record<string, boolean>; published: boolean; hidden: boolean;
 }
 export interface PortfolioItem { id: string; owner_id: string; kind: 'photo' | 'video' | 'audio' | 'work'; title: string; description: string; media_path: string | null; link: string | null; post_id: string | null; brand: string; year: number | null; public: boolean; hidden: boolean; created_at: string }
 export interface Service {
@@ -42,6 +42,9 @@ export const catName = (cats: Category[], key: string, lang: Lang): string => { 
 export const isVisible = (v: Record<string, boolean> | undefined, k: string): boolean => (v ? v[k] !== false : true);
 
 /** Uploads one picture (shrunk first) to the public bucket under the person's folder and returns its path. */
+/** Picture shown on the marketplace: the creator's own marketplace photo, else the social profile picture. */
+export const creatorAvatar = (c: { photo_path?: string | null; avatar_url: string | null }): string | null => (c.photo_path ? publicUrl('media-public', c.photo_path) : c.avatar_url);
+
 export async function uploadPicture(file: File, ownerId: string): Promise<string> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('not_image');
   const small = await compressImage(file, 1600, 0.82);
@@ -92,7 +95,7 @@ const EN: CreatorWords = {
   hire: 'Hire this creator', message: 'Message', save: 'Save', unsave: 'Saved', about: 'About', portfolio: 'Portfolio', services: 'Services', experience: 'Experience and previous work', reviews: 'Reviews', links: 'Links', areas: 'Areas served', langs: 'Languages', skills: 'Skills',
   emptyPortfolio: 'No work shown yet.', emptyServices: 'No services yet. You can still send a request.', emptyReviews: 'No reviews yet.', yearsExp: (n) => `${n} years of experience`, ratingOf: (a, n) => `${a.toFixed(1)} ★ (${n})`, notFound: 'This creator profile is not available.', openPost: 'Open on Kezzo', play: 'Play', listen: 'Listen', watch: 'Watch',
   hireT: 'Request a collaboration', hireNeed: 'What do you need? (short title)', hireDesc: 'Describe your project', hireDate: 'Date or deadline', hireLoc: 'Location', hireBudget: 'Budget', hireCurrency: 'Currency', hireCount: 'Number of deliverables', hireFiles: 'Photos or reference material (up to 5)', hireExtra: 'Additional requirements', hireSend: 'Send request', hireSent: 'Request sent. The creator will reply here and in Messages.', hireFor: (s) => `About: ${s}`,
-  hireNote: 'Payments are agreed between you and the creator. Never send card or bank details in a request.', addFile: 'Add picture',
+  hireNote: 'Payments are agreed between you and the creator.', addFile: 'Add picture',
   dash: 'My creator space', dashNote: '', tabOverview: 'Home', tabProfile: 'Profile', tabPortfolio: 'Portfolio', tabServices: 'Services', tabRequests: 'Requests', tabReviews: 'Reviews', tabSettings: 'Settings',
   published: 'Published: visible in the creators directory', draft: 'Not published yet: only you can see it', publish: 'Publish my profile', unpublish: 'Unpublish', earnings: 'Completed projects', earningsNote: '', openProfile: 'See my public profile', needProfile: 'Create your creator profile first (Profile tab).',
   fStage: 'Name or stage name', fCategory: 'Main category', fSubs: 'Specialties (tap to select)', fBio: 'Short bio', fCountry: 'Country', fCity: 'City', fLangs: 'Languages', fLangsHint: 'Separate with commas: French, English', fSkills: 'Skills', fSkillsHint: 'Separate with commas: live singing, mixing, retouching', fExperience: 'Experience and previous work', fYears: 'Years of experience', fPrice: 'Starting price', fPriceContact: 'Contact for pricing instead', fAvail: 'Availability', fMode: 'Work mode',
@@ -102,7 +105,7 @@ const EN: CreatorWords = {
   accept: 'Accept', decline: 'Decline', quote: 'Send quote', deliver: 'Mark delivered', acceptQuote: 'Accept quote', cancelReq: 'Cancel', complete: 'Confirm completed', msg: 'Message', quoteAmount: 'Quote amount', quoteNote: 'What the quote includes', sendQuote: 'Send', yourQuote: 'Quote', theirBudget: 'Budget', deadline: 'Deadline', deliverables: 'Deliverables',
   leaveReview: 'Leave a review', reviewPh: 'Write a short review (optional)', sendReview: 'Send review', reviewedYes: 'Review sent', forCustomers: 'As a client', fromCustomers: 'As a creator', emptyReq: 'No requests yet.', asCreator: 'Received', asCustomer: 'Sent', attach: 'Attached', done: 'Done.',
   stepProfile: 'Create your profile', stepWork: 'Add your work (photos, videos, music)', stepService: 'Add a service people can hire you for', stepPublish: 'Publish your profile', createIntro: 'Tell people who you are. Fill in the basics now, you can add more later.', moreDetails: 'More details (optional)', liveNow: 'Your profile is live', goPublish: 'Publish my profile now', optional: 'optional', waitingReq: (n) => `${n} request${n > 1 ? 's' : ''} waiting for you`, seeAll: 'See them', startHere: 'Start here', beFirst: 'No creators here yet. Be the first!',
-  errors: { sensitive_data: 'This looks like a card number, bank detail, PIN or password. Remove it.', bad_link: 'Links must start with https://', plan_limit_creator_services: 'You reached the number of services allowed on your plan.', plan_limit_creator_portfolio: 'You reached the portfolio limit of your plan.', rate_limited: 'Too many requests today. Try again tomorrow.', creator_unavailable: 'This creator is not available.', own_profile: 'This is your own profile.', not_completed: 'You can review once the project is completed.', already_reviewed: 'You already reviewed this project.', bad_status: 'That action is not possible now.', bad_amount: 'Enter a valid amount.', closed: 'This mission is closed.', already_applied: 'You already applied.', creator_profile_required: 'Create and publish your creator profile first.', boost_disabled: 'Paid visibility is not open yet.', duplicate: 'This reference was already used.', own_item: 'This is your own post.', not_found: 'Not found.' },
+  errors: { sensitive_data: 'This looks like a card number, bank detail, PIN or password. Remove it.', bad_link: 'Links must start with https://', plan_limit_creator_services: 'You reached the number of services allowed on your plan.', plan_limit_creator_portfolio: 'You reached the portfolio limit of your plan.', rate_limited: 'Too many requests today. Try again tomorrow.', creator_unavailable: 'This creator is not available.', own_profile: 'This is your own profile.', not_completed: 'You can review once the project is completed.', already_reviewed: 'You already reviewed this project.', bad_status: 'That action is not possible now.', bad_amount: 'Enter a valid amount.', closed: 'This mission is closed.', already_applied: 'You already applied.', creator_profile_required: 'Create and publish your creator profile first.', boost_disabled: 'Paid visibility is not open yet.', duplicate: 'This reference was already used.', own_item: 'This is your own post.', not_found: 'Not found.', bad_service: 'This service is no longer available.', bad_file: 'A picture could not be attached. Remove it and try again.', not_signed_in: 'Please sign in first.' },
   err: 'Something went wrong. Try again.', report: 'Report', preview: 'Preview', previewHint: 'How visitors see your card', nextSteps: 'Next steps',
 };
 
@@ -119,7 +122,7 @@ const FR: CreatorWords = {
   hire: 'Engager ce créateur', message: 'Message', save: 'Enregistrer', unsave: 'Enregistré', about: 'À propos', portfolio: 'Portfolio', services: 'Services', experience: 'Expérience et travaux précédents', reviews: 'Avis', links: 'Liens', areas: 'Zones desservies', langs: 'Langues', skills: 'Compétences',
   emptyPortfolio: 'Aucun travail affiché pour l’instant.', emptyServices: 'Aucun service pour l’instant. Vous pouvez quand même envoyer une demande.', emptyReviews: 'Aucun avis pour l’instant.', yearsExp: (n) => `${n} ans d’expérience`, ratingOf: (a, n) => `${a.toFixed(1)} ★ (${n})`, notFound: 'Ce profil de créateur n’est pas disponible.', openPost: 'Ouvrir sur Kezzo', play: 'Lire', listen: 'Écouter', watch: 'Regarder',
   hireT: 'Demander une collaboration', hireNeed: 'De quoi avez-vous besoin ? (titre court)', hireDesc: 'Décrivez votre projet', hireDate: 'Date ou échéance', hireLoc: 'Lieu', hireBudget: 'Budget', hireCurrency: 'Devise', hireCount: 'Nombre de livrables', hireFiles: 'Photos ou références (jusqu’à 5)', hireExtra: 'Exigences supplémentaires', hireSend: 'Envoyer la demande', hireSent: 'Demande envoyée. Le créateur répondra ici et dans Messages.', hireFor: (s) => `À propos de : ${s}`,
-  hireNote: 'Le paiement se convient entre vous et le créateur. N’envoyez jamais de données de carte ou de banque dans une demande.', addFile: 'Ajouter une image',
+  hireNote: 'Le paiement est convenu entre vous et le créateur.', addFile: 'Ajouter une image',
   dash: 'Mon espace créateur', dashNote: '', tabOverview: 'Accueil', tabProfile: 'Profil', tabPortfolio: 'Portfolio', tabServices: 'Services', tabRequests: 'Demandes', tabReviews: 'Avis', tabSettings: 'Réglages',
   published: 'Publié : visible dans l’annuaire des créateurs', draft: 'Pas encore publié : vous seul le voyez', publish: 'Publier mon profil', unpublish: 'Dépublier', earnings: 'Projets terminés', earningsNote: '', openProfile: 'Voir mon profil public', needProfile: 'Créez d’abord votre profil de créateur (onglet Profil).',
   fStage: 'Nom ou nom de scène', fCategory: 'Catégorie principale', fSubs: 'Spécialités (touchez pour choisir)', fBio: 'Courte biographie', fCountry: 'Pays', fCity: 'Ville', fLangs: 'Langues', fLangsHint: 'Séparez par des virgules : français, anglais', fSkills: 'Compétences', fSkillsHint: 'Séparez par des virgules : chant live, mixage, retouche', fExperience: 'Expérience et travaux précédents', fYears: 'Années d’expérience', fPrice: 'Prix de départ', fPriceContact: 'Prix sur demande à la place', fAvail: 'Disponibilité', fMode: 'Mode de travail',
@@ -148,5 +151,5 @@ export const creatorWords = (lang: Lang): CreatorWords => {
 export function creatorError(lang: Lang, message: string): string {
   const w = creatorWords(lang);
   const k = Object.keys(w.errors).find((e) => message.includes(e));
-  return k ? w.errors[k] : w.err;
+  return k ? w.errors[k] : `${w.err} (${message.slice(0, 80)})`;
 }
