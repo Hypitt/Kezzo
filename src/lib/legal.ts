@@ -8,7 +8,7 @@ export const LEGAL: Record<'en' | 'fr', { privacy: LegalDoc; terms: LegalDoc }> 
   en: {
     terms: {
       title: 'Terms of Service',
-      updated: 'Effective November 22, 2026',
+      updated: 'Effective November 22, 2026 · Last updated November 28, 2026',
       sections: [
         { h: '1. Introduction', body: [
           'Welcome to Kezzo. These Terms of Service (“Terms”) govern your access to and use of the Kezzo website, platform and related services (the “Platform”). Kezzo is a social and creator platform where you can discover and share videos, photos and audio, take part in live battles, host solo or group livestreams, join groups, chat and call other users, publish video highlights, buy and sell products and services, and keep records for savings groups.',
@@ -94,40 +94,51 @@ export const LEGAL: Record<'en' | 'fr', { privacy: LegalDoc; terms: LegalDoc }> 
         { h: '12. Reviews', body: [
           'A buyer can leave one review (1 to 5 stars and a short comment) for a completed order. Reviews are shown on the seller’s profile and listings with the reviewer’s first name. Write honestly and only about your own experience. Do not offer or ask for rewards in exchange for reviews, write reviews for yourself or people you know, or post abusive, false or private content. We may remove reviews that break these Terms.',
         ] },
-        { h: '13. Invite & Earn', body: [
+        { h: '13. Creators, missions and direct payments', body: [
+          'Kezzo lets creators, artists and other professionals publish a creator profile, a portfolio (photos, videos, audio and links), services and prices, and lets other members send them requests or apply to missions (“gigs”). Kezzo is only the place where people meet and talk. The creator and the client make their own agreement about the work, the price, the deadline and the delivery.',
+          'You are responsible for what you publish. Only upload work you made or have the right to show, and do not impersonate anyone. Anything you mark as public in your portfolio, services or profile can be seen by visitors; you choose which details (such as location, languages, social links, experience and starting price) are shown. We may hide a profile, a portfolio item, a service, a mission or a review that breaks these Terms or the community rules.',
+          [
+            'Payments for creator work are made directly between the client and the creator, outside Kezzo, with the means they choose. Kezzo does not collect, hold, transfer, guarantee or refund these payments, and is not a party to the agreement.',
+            'Never put card numbers, bank details, PINs or passwords in a request, a message, a service, a review or a payment note. Our systems may block such text to protect you.',
+            'Reviews can be left by both sides once a project is marked completed. They must be honest and based on a real project. We may remove reviews that are fake, abusive or traded for rewards.',
+            'Optional paid options (for example featured profile, promoted service or sponsored mission) may be offered later. Where they exist, they are requested in the app, paid to Kezzo outside the app, and switched on by an administrator after checking the payment. Kezzo may also introduce a commission on completed projects; if so, we will announce it in advance and show it before you accept any work.',
+            'Use Report on a profile, service, mission or review (scam, fake work, inappropriate content, other). We may review reports but cannot promise to recover money or settle a dispute.',
+          ],
+        ] },
+        { h: '14. Invite & Earn', body: [
           'Kezzo may run a referral program in which members invite friends with a personal link or code. A reward is earned only when the invited person is a real new member who meets the conditions shown in the app (for example a confirmed e-mail, installing the app, a minimum number of days and activity). The conditions, reward amount, monthly limits and pauses are set by Kezzo and can change. To help detect fake accounts and repeated installs, the app may keep a one-way code made from basic device details; it is not used to identify you.',
           'Rewards are not cash held in your account. When a referral is approved, Kezzo records the amount and administrators pay approved balances manually, about once a month, using the payout details you give us. We may refuse, cancel or take back rewards linked to fake or duplicate accounts, abuse or breaking these Terms, and we may pause or end the program at any time.',
         ] },
-        { h: '14. Copyright complaints', body: [
+        { h: '15. Copyright complaints', body: [
           'If you believe content on Kezzo infringes your copyright, email kezzo.app@gmail.com with the content’s link, the work you own and your contact details. We will forward notices to the poster as Canada’s notice-and-notice rules require and remove infringing content where appropriate. Repeat infringers lose their accounts.',
         ] },
-        { h: '15. Kezzo’s intellectual property', body: [
+        { h: '16. Kezzo’s intellectual property', body: [
           'The Kezzo name, branding, design, software and other Platform materials belong to WeDIL Inc. or its licensors, except User Content and third-party material. Do not copy, modify, distribute, reverse-engineer or commercially use them without our permission, except as the law allows.',
         ] },
-        { h: '16. Third-party services', body: [
+        { h: '17. Third-party services', body: [
           'Kezzo relies on our third-party providers for sign-in, hosting, storage, livestreaming, email delivery and AI features. Their own terms and privacy policies may also apply. We are not responsible for their outages or changes beyond what the law requires.',
         ] },
-        { h: '17. Availability and changes', body: [
+        { h: '18. Availability and changes', body: [
           'We may update, change, suspend or discontinue features. We do not guarantee uninterrupted or error-free service, or that content, streams or recordings will always be available; keep your own copies of anything important. If we make significant changes to these Terms, we will notify you in the app at least 15 days before they take effect. If you keep using Kezzo after that, the new Terms apply.',
         ] },
-        { h: '18. Disclaimers and liability', body: [
+        { h: '19. Disclaimers and liability', body: [
           'Kezzo is provided “as is” and “as available”. To the extent the law allows, WeDIL Inc. is not liable for indirect or consequential losses, lost data, or content posted by other users, and our total liability to you is limited to the greater of CAD $100 and the Premium fees you paid us in the 12 months before the claim. Nothing in these Terms removes rights you have under Québec’s Consumer Protection Act or other law that cannot be waived.',
         ] },
-        { h: '19. Suspension and account deletion', body: [
+        { h: '20. Suspension and account deletion', body: [
           'You can stop using Kezzo and delete your account at any time with the Delete account button at the bottom of your profile page, or by emailing kezzo.app@gmail.com. Deleting your account removes your profile, content, messages and coins and cannot be undone. We may suspend or end your access for breaking these Terms or for other legitimate reasons, subject to the law. Some information may be kept after deletion where the law requires it or for security, fraud prevention or disputes.',
         ] },
-        { h: '20. Governing law', body: [
+        { h: '21. Governing law', body: [
           'These Terms are governed by the laws of Québec and the federal laws of Canada that apply there. Disputes go to the courts of the district of Montréal, unless your local consumer law lets you sue where you live.',
         ] },
-        { h: '21. Language', body: [
+        { h: '22. Language', body: [
           'These Terms are available in English and French. The parties have required that these Terms be drawn up in English and French. Les parties ont exigé que les présentes conditions soient rédigées en anglais et en français.',
         ] },
-        { h: '22. Contact', body: ['WeDIL Inc., Canada — kezzo.app@gmail.com'] },
+        { h: '23. Contact', body: ['WeDIL Inc., Canada — kezzo.app@gmail.com'] },
       ],
     },
     privacy: {
       title: 'Privacy Policy',
-      updated: 'Effective October 19, 2026 · Last updated October 20, 2026',
+      updated: 'Effective October 19, 2026 · Last updated November 28, 2026',
       sections: [
         { h: '1. Introduction and who is responsible', body: [
           'Kezzo respects your privacy. This Policy explains how we collect, use, share, keep and protect personal information when you use Kezzo, including sign-up, feeds, posts, live battles, solo and group livestreams, recordings, highlights, groups, chat and calls. Kezzo is operated by WeDIL Inc., Canada, which is responsible for your personal information. Under Québec law, the person with the highest authority at WeDIL Inc. is in charge of protecting personal information; reach them at kezzo.app@gmail.com. We follow Québec’s Act respecting the protection of personal information in the private sector (Law 25) and Canada’s PIPEDA.',
@@ -143,6 +154,9 @@ export const LEGAL: Record<'en' | 'fr', { privacy: LegalDoc; terms: LegalDoc }> 
             ['Coins', 'Balance, monthly grants, votes cast, unlocks, battle payouts', 'Your use of Kezzo'],
             ['Technical', 'IP address, browser and device type, diagnostic and error logs, login times, security events', 'Your browser, via our third-party providers'],
             ['Usage statistics', 'A random visitor ID, pages viewed (without the ids in the address), visit time, referring site, country, device, browser and language, page load time, sign-in events and a few error messages. If you are signed in, your account ID is attached so we can count active members. Your IP address and full browser string are not saved.', 'Your browser, only if “Do Not Track” and “Global Privacy Control” are off'],
+            ['Creator space', 'Creator profile (stage name, category, bio, country and city, languages, skills, prices, social links, cover picture), portfolio items (photos, videos, audio, links), services, and the visibility choices you make', 'You'],
+            ['Requests and missions', 'Requests you send or receive, quotes, applications to missions, delivery status, reviews and favourites', 'You and the other person involved'],
+            ['Payment details', 'If you choose to show a way to be paid (account name, number, payment link or QR code), it is shown only to a person who has an order or active project with you, or to Kezzo staff when needed. We block card numbers, IBANs, PINs and passwords in free text. We never see or process the payment itself.', 'You'],
           ] },
         ] },
         { h: '3. Camera, microphone, livestreams and recordings', body: [
@@ -200,7 +214,7 @@ export const LEGAL: Record<'en' | 'fr', { privacy: LegalDoc; terms: LegalDoc }> 
   fr: {
     terms: {
       title: 'Conditions d’utilisation',
-      updated: 'En vigueur le 22 novembre 2026',
+      updated: 'En vigueur le 22 novembre 2026 · Dernière mise à jour le 28 novembre 2026',
       sections: [
         { h: '1. Introduction', body: [
           'Bienvenue sur Kezzo. Les présentes conditions d’utilisation (les « Conditions ») régissent votre accès au site Web, à la plateforme et aux services connexes de Kezzo (la « Plateforme ») et leur utilisation. Kezzo est une plateforme sociale pour créateurs où vous pouvez découvrir et partager des vidéos, des photos et des fichiers audio, participer à des battles en direct, animer des diffusions en direct en solo ou en groupe, rejoindre des groupes, clavarder et appeler d’autres utilisateurs, publier des faits saillants vidéo, acheter et vendre des produits et des services, et tenir les registres de groupes d’épargne.',
@@ -286,40 +300,51 @@ export const LEGAL: Record<'en' | 'fr', { privacy: LegalDoc; terms: LegalDoc }> 
         { h: '12. Avis', body: [
           'Un acheteur peut laisser un avis (de 1 à 5 étoiles et un court commentaire) pour une commande terminée. Les avis sont affichés sur le profil et les annonces du vendeur avec le prénom de l’auteur. Écrivez honnêtement et seulement sur votre propre expérience. N’offrez ni ne demandez de récompense en échange d’avis, n’écrivez pas d’avis pour vous-même ou vos proches, et ne publiez pas de contenu abusif, faux ou privé. Nous pouvons retirer les avis qui enfreignent ces Conditions.',
         ] },
-        { h: '13. Inviter et gagner', body: [
+        { h: '13. Créateurs, missions et paiements directs', body: [
+          'Kezzo permet aux créateurs, artistes et autres professionnels de publier un profil de créateur, un portfolio (photos, vidéos, audio et liens), des services et des prix, et permet aux autres membres de leur envoyer des demandes ou de postuler à des missions. Kezzo n’est que le lieu où les gens se rencontrent et se parlent. Le créateur et le client concluent eux-mêmes leur entente sur le travail, le prix, le délai et la livraison.',
+          'Vous êtes responsable de ce que vous publiez. Ne téléversez que des œuvres que vous avez créées ou que vous avez le droit de présenter, et n’usurpez l’identité de personne. Tout ce que vous marquez comme public dans votre portfolio, vos services ou votre profil peut être vu par les visiteurs ; vous choisissez quels détails (lieu, langues, liens sociaux, expérience, prix de départ) sont affichés. Nous pouvons masquer un profil, un élément de portfolio, un service, une mission ou un avis qui enfreint ces conditions ou les règles de la communauté.',
+          [
+            'Les paiements pour le travail d’un créateur se font directement entre le client et le créateur, en dehors de Kezzo, par les moyens qu’ils choisissent. Kezzo ne perçoit, ne détient, ne transfère, ne garantit ni ne rembourse ces paiements et n’est pas partie à l’entente.',
+            'N’inscrivez jamais de numéro de carte, de coordonnées bancaires, de NIP ou de mot de passe dans une demande, un message, un service, un avis ou une note de paiement. Nos systèmes peuvent bloquer ce type de texte pour vous protéger.',
+            'Les deux parties peuvent laisser un avis une fois le projet marqué comme terminé. Les avis doivent être honnêtes et fondés sur un vrai projet. Nous pouvons retirer les avis faux, abusifs ou échangés contre des avantages.',
+            'Des options payantes facultatives (par exemple profil en vedette, service promu ou mission sponsorisée) pourront être offertes plus tard. Le cas échéant, elles se demandent dans l’application, se paient à Kezzo en dehors de l’application et sont activées par un administrateur après vérification du paiement. Kezzo pourrait aussi instaurer une commission sur les projets terminés ; si c’est le cas, nous l’annoncerons à l’avance et l’afficherons avant que vous acceptiez un travail.',
+            'Utilisez Signaler sur un profil, un service, une mission ou un avis (arnaque, faux travail, contenu inapproprié, autre). Nous pouvons examiner les signalements, mais ne pouvons pas promettre de récupérer de l’argent ni de régler un différend.',
+          ],
+        ] },
+        { h: '14. Inviter et gagner', body: [
           'Kezzo peut offrir un programme de parrainage dans lequel les membres invitent des amis avec un lien ou un code personnel. Une récompense n’est gagnée que si la personne invitée est un vrai nouveau membre qui remplit les conditions indiquées dans l’application (par exemple courriel confirmé, installation de l’application, nombre minimal de jours et d’activité). Les conditions, le montant de la récompense, les limites mensuelles et les pauses sont fixés par Kezzo et peuvent changer. Pour aider à repérer les faux comptes et les installations répétées, l’application peut conserver un code à sens unique créé à partir de renseignements de base sur l’appareil ; il ne sert pas à vous identifier.',
           'Les récompenses ne sont pas de l’argent détenu dans votre compte. Lorsqu’un parrainage est approuvé, Kezzo enregistre le montant et des administrateurs paient manuellement les soldes approuvés, environ une fois par mois, selon les renseignements de paiement que vous nous donnez. Nous pouvons refuser, annuler ou reprendre des récompenses liées à de faux comptes ou à des comptes en double, à des abus ou au non-respect de ces Conditions, et nous pouvons suspendre ou mettre fin au programme en tout temps.',
         ] },
-        { h: '14. Plaintes relatives au droit d’auteur', body: [
+        { h: '15. Plaintes relatives au droit d’auteur', body: [
           'Si vous croyez qu’un contenu de Kezzo porte atteinte à votre droit d’auteur, écrivez à kezzo.app@gmail.com en indiquant le lien du contenu, l’œuvre dont vous êtes titulaire et vos coordonnées. Nous transmettrons les avis à la personne qui a publié, comme l’exige le régime canadien d’avis et avis, et retirerons le contenu contrefait s’il y a lieu. Les récidivistes perdent leur compte.',
         ] },
-        { h: '15. Propriété intellectuelle de Kezzo', body: [
+        { h: '16. Propriété intellectuelle de Kezzo', body: [
           'Le nom Kezzo, l’image de marque, le design, les logiciels et les autres éléments de la Plateforme appartiennent à WeDIL Inc. ou à ses concédants, à l’exception du Contenu utilisateur et du matériel de tiers. Ne les copiez pas, ne les modifiez pas, ne les distribuez pas, ne les désassemblez pas et ne les utilisez pas à des fins commerciales sans notre permission, sauf dans la mesure permise par la loi.',
         ] },
-        { h: '16. Services de tiers', body: [
+        { h: '17. Services de tiers', body: [
           'Kezzo s’appuie sur des fournisseurs tiers pour la connexion, l’hébergement, le stockage, la diffusion en direct, l’envoi de courriels et les fonctions d’IA. Leurs propres conditions et politiques de confidentialité peuvent aussi s’appliquer. Nous ne sommes pas responsables de leurs pannes ou de leurs changements au-delà de ce que la loi exige.',
         ] },
-        { h: '17. Disponibilité et modifications', body: [
+        { h: '18. Disponibilité et modifications', body: [
           'Nous pouvons mettre à jour, modifier, suspendre ou abandonner des fonctions. Nous ne garantissons pas un service ininterrompu ou sans erreur, ni que le contenu, les diffusions ou les enregistrements seront toujours disponibles; conservez vos propres copies de tout ce qui est important. Si nous apportons des modifications importantes à ces Conditions, nous vous en aviserons dans l’application au moins 15 jours avant leur entrée en vigueur. Si vous continuez à utiliser Kezzo par la suite, les nouvelles Conditions s’appliquent.',
         ] },
-        { h: '18. Exclusions de garantie et responsabilité', body: [
+        { h: '19. Exclusions de garantie et responsabilité', body: [
           'Kezzo est fournie « telle quelle » et « selon la disponibilité ». Dans la mesure permise par la loi, WeDIL Inc. n’est pas responsable des pertes indirectes ou consécutives, des pertes de données ni du contenu publié par d’autres utilisateurs et, notre responsabilité totale envers vous est limitée au plus élevé de 100 $ CA et des frais Premium que vous nous avez payés au cours des 12 mois précédant la réclamation. Rien dans ces Conditions ne supprime les droits que vous confère la Loi sur la protection du consommateur du Québec ou toute autre loi à laquelle on ne peut renoncer.',
         ] },
-        { h: '19. Suspension et suppression du compte', body: [
+        { h: '20. Suspension et suppression du compte', body: [
           'Vous pouvez cesser d’utiliser Kezzo et supprimer votre compte en tout temps avec le bouton Supprimer le compte au bas de votre page de profil, ou en écrivant à kezzo.app@gmail.com. La suppression de votre compte retire votre profil, votre contenu, vos messages et vos pièces, et est irréversible. Nous pouvons suspendre ou mettre fin à votre accès si vous enfreignez ces Conditions ou pour d’autres motifs légitimes, sous réserve de la loi. Certains renseignements peuvent être conservés après la suppression lorsque la loi l’exige ou pour la sécurité, la prévention de la fraude ou le règlement de différends.',
         ] },
-        { h: '20. Droit applicable', body: [
+        { h: '21. Droit applicable', body: [
           'Ces Conditions sont régies par les lois du Québec et les lois fédérales du Canada qui s’y appliquent. Les différends relèvent des tribunaux du district de Montréal, sauf si votre loi locale sur la protection du consommateur vous permet de poursuivre là où vous habitez.',
         ] },
-        { h: '21. Langue', body: [
+        { h: '22. Langue', body: [
           'Ces Conditions sont offertes en anglais et en français. Les parties ont exigé que les présentes conditions soient rédigées en anglais et en français. The parties have required that these Terms be drawn up in English and French.',
         ] },
-        { h: '22. Contact', body: ['WeDIL Inc., Canada — kezzo.app@gmail.com'] },
+        { h: '23. Contact', body: ['WeDIL Inc., Canada — kezzo.app@gmail.com'] },
       ],
     },
     privacy: {
       title: 'Politique de confidentialité',
-      updated: 'En vigueur le 19 octobre 2026 · Dernière mise à jour le 20 octobre 2026',
+      updated: 'En vigueur le 19 octobre 2026 · Dernière mise à jour le 28 novembre 2026',
       sections: [
         { h: '1. Introduction et responsable', body: [
           'Kezzo respecte votre vie privée. La présente Politique explique comment nous recueillons, utilisons, communiquons, conservons et protégeons les renseignements personnels lorsque vous utilisez Kezzo, y compris l’inscription, les fils, les publications, les battles en direct, les diffusions en solo et en groupe, les enregistrements, les faits saillants, les groupes, le clavardage et les appels. Kezzo est exploitée par WeDIL Inc., Canada, qui est responsable de vos renseignements personnels. En vertu du droit québécois, la personne ayant la plus haute autorité chez WeDIL Inc. veille à la protection des renseignements personnels; vous pouvez la joindre à kezzo.app@gmail.com. Nous respectons la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25) et la LPRPDE du Canada.',
@@ -335,6 +360,9 @@ export const LEGAL: Record<'en' | 'fr', { privacy: LegalDoc; terms: LegalDoc }> 
             ['Pièces', 'Solde, attributions mensuelles, votes donnés, déblocages, gains de battles', 'Votre utilisation de Kezzo'],
             ['Technique', 'Adresse IP, type de navigateur et d’appareil, journaux de diagnostic et d’erreurs, heures de connexion, événements de sécurité', 'Votre navigateur, par l’intermédiaire de nos fournisseurs tiers'],
             ['Statistiques d’utilisation', 'Un identifiant de visiteur aléatoire, les pages consultées (sans les identifiants dans l’adresse), l’heure de la visite, le site de provenance, le pays, l’appareil, le navigateur et la langue, le temps de chargement, les événements de connexion et quelques messages d’erreur. Si vous êtes connecté, l’identifiant de votre compte y est associé pour compter les membres actifs. Votre adresse IP et la chaîne complète du navigateur ne sont pas enregistrées.', 'Votre navigateur, seulement si « Ne pas suivre » et « Global Privacy Control » sont désactivés'],
+            ['Espace créateur', 'Profil de créateur (nom de scène, catégorie, bio, pays et ville, langues, compétences, prix, liens sociaux, photo de couverture), éléments du portfolio (photos, vidéos, audio, liens), services et vos choix de visibilité', 'Vous'],
+            ['Demandes et missions', 'Demandes envoyées ou reçues, soumissions, candidatures à des missions, état de livraison, avis et favoris', 'Vous et l’autre personne concernée'],
+            ['Détails de paiement', 'Si vous choisissez d’afficher un moyen d’être payé (nom du compte, numéro, lien de paiement ou code QR), il n’est montré qu’à une personne ayant une commande ou un projet actif avec vous, ou au personnel de Kezzo au besoin. Nous bloquons les numéros de carte, IBAN, NIP et mots de passe dans le texte libre. Nous ne voyons ni ne traitons jamais le paiement lui-même.', 'Vous'],
           ] },
         ] },
         { h: '3. Caméra, micro, diffusions et enregistrements', body: [

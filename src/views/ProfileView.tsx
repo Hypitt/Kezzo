@@ -23,7 +23,6 @@ import { creatorWords } from '../lib/creators';
 import { SignInCard } from '../components/AuthScreens';
 import { StatusViewer } from '../components/StatusViewer';
 import { useLegal } from '../state/Legal';
-import { AccountFooter } from '../components/AccountFooter';
 import { Avatar, Empty, Loading, LoadMore, Spinner } from '../components/ui';
 import { isR2Path, publicFilePath, publicUrl } from '../lib/storage';
 import { Tx } from '../components/Tx';
@@ -198,13 +197,12 @@ function ProfileBody({ targetId, own, mine }: { targetId: string; own: boolean; 
           {FEATURES.orders && <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('orders')}>{GUIDE[lang].cardOrders}</button>}
         </div>
       )}
-      {own && <OwnSettings profile={profile} />}
-      {own && <div className="border-t border-zinc-300 pt-2"><AccountFooter /></div>}
+      {own && <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('settings')}>{t('settings')}</button>}
     </div>
   );
 }
 
-function OwnSettings({ profile }: { profile: Profile }) {
+export function OwnSettings({ profile }: { profile: Profile }) {
   const { user, updateProfile } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();

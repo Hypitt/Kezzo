@@ -94,6 +94,7 @@ export function CreatorPage({ id }: { id: string }) {
             {!own && <button type="button" className="btn btn-primary" onClick={() => openHire(null)}>{w.hire}</button>}
             {!own && <button type="button" className="btn btn-ghost" onClick={() => (ensureAuth() ? go('messages', id) : undefined)}><MessageCircle className="h-4 w-4" aria-hidden="true" />{w.message}</button>}
             {own && <button type="button" className="btn btn-primary" onClick={() => go('creators', 'me')}>{w.myDash}</button>}
+            {own && <button type="button" className="btn btn-ghost" onClick={() => go('creators', 'me-photo')}>{w.addItem}</button>}
             <span className="ml-auto text-sm font-semibold">{card.starting_price !== null && !card.price_contact ? `${w.startingAt} ${formatPrice(card.starting_price, card.currency, lang, '0', '')}` : w.contactPrice}</span>
           </div>
         </div>

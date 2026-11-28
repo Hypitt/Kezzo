@@ -1,6 +1,6 @@
 import { MAX_UPLOAD_MB } from '../lib/upload';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Eye, EyeOff, X } from 'lucide-react';
+import { Camera, Eye, EyeOff, Mic, Video, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import {
   AVAILABLE_FOR, LOOKING_FOR, SOCIALS, VIS_KEYS, catName, creatorError, creatorWords, csvTitle, csv, isVisible, uploadPicture, uploadMedia,
@@ -25,13 +25,14 @@ const BLANK: MyProfile = {
 const toggle = (list: string[], k: string): string[] => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
 
 /** "My creator space": a short guided home, then one screen per job. Only what is useful right now is shown. */
-export function CreatorDashboard() {
+export function CreatorDashboard({ start }: { start?: string }) {
   const { lang } = useI18n();
   const { user } = useAuth();
   const { go } = useRouter();
   const { toast } = useToast();
   const w = creatorWords(lang);
   const [part, setPart] = useState<Part | null>(null);
+  const [pfKind, setPfKind] = useState<string>(start === 'video' || start === 'audio' ? start : 'photo');
   const [cats, setCats] = useState<Category[]>([]);
   const [me, setMe] = useState<MyProfile | null | undefined>(undefined);
   const [items, setItems] = useState<PortfolioItem[]>([]);
@@ -61,8 +62,8 @@ export function CreatorDashboard() {
     setReqs(rl);
     setNReviews((Array.isArray(ra.data) ? ra.data.length : 0) + (Array.isArray(rb.data) ? rb.data.length : 0));
     setBoostOn(((st.data ?? []) as Array<{ value: { enabled?: boolean } }>).some((x) => x.value?.enabled === true));
-    setPart((cur) => cur ?? (prof ? 'overview' : 'profile'));
-  }, [user]);
+    setPart((cur) => cur ?? (prof ? (start ? 'portfolio' : 'overview') : 'profile'));
+  }, [user, start]);
   useEffect(() => { void load(); }, [load]);
 
   const fail = (m: string) => toast(creatorError(lang, m), 'error');
@@ -81,9 +82,9 @@ export function CreatorDashboard() {
           {parts.map(([k, l]) => <Chip key={k} active={shown === k} onClick={() => setPart(k)}>{l}{k === 'requests' && newCount > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white">{newCount}</span>}</Chip>)}
         </nav>
       )}
-      {shown === 'overview' && me && <Overview me={me} items={items} svcs={svcs} reqs={reqs} newCount={newCount} go={setPart} onChanged={() => void load()} fail={fail} />}
-      {shown === 'profile' && <ProfileForm uid={user.id} me={me} cats={cats} onSaved={() => { void load(); if (!me) setPart('overview'); }} fail={fail} />}
-      {shown === 'portfolio' && me && <PortfolioTab uid={user.id} items={items} onChanged={() => void load()} fail={fail} />}
+      {shown === 'overview' && me && <Overview me={me} items={items} svcs={svcs} reqs={reqs} newCount={newCount} go={setPart} onKind={setPfKind} onChanged={() => void load()} fail={fail} />}
+      {shown === 'profile' && <ProfileForm uid={user.id} me={me} cats={cats} onSaved={() => { void load(); if (!me) setPart('portfolio'); }} fail={fail} />}
+      {shown === 'portfolio' && me && <PortfolioTab key={pfKind} startKind={pfKind} uid={user.id} items={items} onChanged={() => void load()} fail={fail} />}
       {shown === 'services' && me && <ServicesTab uid={user.id} svcs={svcs} cats={cats} onChanged={() => void load()} fail={fail} />}
       {shown === 'requests' && <RequestsTab reqs={reqs} onChanged={() => void load()} fail={fail} />}
       {shown === 'reviews' && <ReviewsTab uid={user.id} />}
@@ -93,7 +94,7 @@ export function CreatorDashboard() {
   );
 }
 
-function Overview({ me, items, svcs, reqs, newCount, go, onChanged, fail }: { me: MyProfile; items: PortfolioItem[]; svcs: Service[]; reqs: RequestRow[]; newCount: number; go: (p: Part) => void; onChanged: () => void; fail: (m: string) => void }) {
+function Overview({ me, items, svcs, reqs, newCount, go, onKind, onChanged, fail }: { me: MyProfile; items: PortfolioItem[]; svcs: Service[]; reqs: RequestRow[]; newCount: number; go: (p: Part) => void; onKind: (k: string) => void; onChanged: () => void; fail: (m: string) => void }) {
   const { lang } = useI18n();
   const { toast } = useToast();
   const w = creatorWords(lang);
@@ -119,6 +120,16 @@ function Overview({ me, items, svcs, reqs, newCount, go, onChanged, fail }: { me
       ) : (
         <div className="card space-y-2 text-sm text-zinc-900"><p className="font-medium">{w.draft}</p><button type="button" className="btn btn-primary w-full" onClick={() => void publish()}>{w.goPublish}</button></div>
       )}
+      <div className="card space-y-2 text-sm text-zinc-900">
+        <h2 className="text-sm font-semibold">{w.addItem}</h2>
+        <div className="grid grid-cols-3 gap-2">
+          {([['photo', Camera, lang === 'fr' ? 'Photo' : 'Photo'], ['video', Video, lang === 'fr' ? 'Vidéo' : 'Video'], ['audio', Mic, 'Audio']] as const).map(([k, Icon, label]) => (
+            <button key={k} type="button" className="flex flex-col items-center gap-1 rounded-xl border border-zinc-300 p-3 text-xs font-medium hover:bg-zinc-50" onClick={() => { onKind(k); go('portfolio'); }}>
+              <Icon className="h-6 w-6 text-accent" aria-hidden="true" />{label}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="card space-y-1 text-sm text-zinc-900">
         {steps.map(([ok, label, p]) => (
           <button key={label} type="button" className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-zinc-50" onClick={() => go(p)}>
@@ -241,12 +252,12 @@ function SettingsTab({ me, onSaved, fail }: { me: MyProfile; onSaved: () => void
   );
 }
 
-function PortfolioTab({ uid, items, onChanged, fail }: { uid: string; items: PortfolioItem[]; onChanged: () => void; fail: (m: string) => void }) {
+function PortfolioTab({ startKind, uid, items, onChanged, fail }: { uid: string; items: PortfolioItem[]; onChanged: () => void; fail: (m: string) => void; startKind: string }) {
   const { lang } = useI18n();
   const { toast } = useToast();
   const w = creatorWords(lang);
   const [posts, setPosts] = useState<Array<{ id: string; title: string; kind: string }>>([]);
-  const [d, setD] = useState({ kind: 'photo', title: '', description: '', link: '', post_id: '', brand: '', year: '', pub: true });
+  const [d, setD] = useState({ kind: startKind, title: '', description: '', link: '', post_id: '', brand: '', year: '', pub: true });
   const [path, setPath] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pct, setPct] = useState<number | null>(null);

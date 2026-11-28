@@ -48,6 +48,7 @@ const HomeView = page(() => import('./views/HomeView').then((m) => ({ default: m
 const LegalView = page(() => import('./views/LegalView').then((m) => ({ default: m.LegalView })));
 const MediaView = page(() => import('./views/MediaView').then((m) => ({ default: m.MediaView })));
 const MessagesView = page(() => import('./views/MessagesView').then((m) => ({ default: m.MessagesView })));
+const SettingsView = page(() => import('./views/SettingsView').then((m) => ({ default: m.SettingsView })));
 const ProfileView = page(() => import('./views/ProfileView').then((m) => ({ default: m.ProfileView })));
 const PostView = page(() => import('./views/PostView').then((m) => ({ default: m.PostView })));
 const ThemeEditorView = page(() => import('./views/ThemeEditorView').then((m) => ({ default: m.ThemeEditorView })));
@@ -81,6 +82,7 @@ function View() {
     case 'premium': return <Gate><PremiumView /></Gate>;
     case 'vsla': return <Gate>{route.id ? <VslaRoom key={route.id} id={route.id} /> : <VslaView />}</Gate>;
     case 'messages': return <Gate><MessagesView otherId={route.id} /></Gate>;
+    case 'settings': return <Gate><SettingsView /></Gate>;
     case 'profile': return <ProfileView id={route.id} />;
     case 'admin': return <AdminView tab={route.id} />;
     case 'community': return <CommunityView focus={route.id} />;

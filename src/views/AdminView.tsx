@@ -1,4 +1,3 @@
-import { FEATURES } from '../lib/features';
 import { AdminReferrals } from './AdminReferrals';
 import { AdminPremium } from './AdminPremium';
 import { AdminCreators } from './AdminCreators';
@@ -574,8 +573,8 @@ export function AdminView({ tab }: { tab?: string }) {
   const GROUPS_A: Array<{ name: string; tabs: Array<[string, string]> }> = [
     { name: fr ? 'Général' : 'General', tabs: [['overview', a.tabOverview], ['analytics', a.tabAnalytics]] },
     { name: fr ? 'Modération' : 'Moderation', tabs: [['reports', a.tabReports], ['users', a.tabUsers], ['content', a.tabContent]] },
-    { name: fr ? 'Communauté' : 'Community', tabs: [['creators', fr ? 'Créateurs' : 'Creators'], ['contests', a.tabContests], ['referrals', REFERRAL_ADMIN[fr ? 'fr' : 'en'].tab]] },
-    ...(FEATURES.premium ? [{ name: fr ? 'Argent' : 'Money', tabs: [['premium', 'Premium'] as [string, string]] }] : []),
+    { name: fr ? 'Communauté' : 'Community', tabs: [['creators', fr ? 'Créateurs' : 'Creators'], ['contests', a.tabContests]] },
+    { name: fr ? 'Argent' : 'Money', tabs: [['premium', fr ? 'Abonnements et Premium' : 'Subscriptions & Premium'], ['referrals', REFERRAL_ADMIN[fr ? 'fr' : 'en'].tab]] },
     { name: fr ? 'Site et équipe' : 'Site & team', tabs: [['site', a.tabSite], ['team', a.tabTeam], ['log', a.tabLog]] },
   ];
   const TABS: Array<[string, string]> = GROUPS_A.flatMap((g) => g.tabs);
@@ -607,7 +606,7 @@ export function AdminView({ tab }: { tab?: string }) {
       {current === 'site' && <SiteTab />}
       {current === 'team' && <AdminTeam />}
       {current === 'referrals' && <AdminReferrals />}
-      {current === 'premium' && FEATURES.premium && <AdminPremium />}
+      {current === 'premium' && <AdminPremium />}
       {current === 'creators' && <AdminCreators />}
       {current === 'log' && <AdminLog />}
     </div>

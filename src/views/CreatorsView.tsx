@@ -14,7 +14,7 @@ const PAGE = 24;
 
 /** Creators & artists directory. #/creators = directory, #/creators/me = my creator space, #/creators/<id> = a creator's page. */
 export function CreatorsView({ id }: { id?: string }) {
-  if (id === 'me') return <CreatorDashboard />;
+  if (id === 'me' || id === 'me-photo' || id === 'me-video' || id === 'me-audio') return <CreatorDashboard start={id === 'me' ? undefined : id.slice(3)} />;
   if (id) return <CreatorPage id={id} />;
   return <Directory />;
 }

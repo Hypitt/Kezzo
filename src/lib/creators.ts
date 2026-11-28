@@ -1,5 +1,6 @@
 import type { Lang } from './types';
 import { compressImage } from './media';
+import { CREATOR_ES, CREATOR_PT, CREATOR_HI } from './creatorsI18n';
 import { fileExt } from './format';
 import { publicFilePath } from './storage';
 import { startUpload, MAX_UPLOAD_BYTES } from './upload';
@@ -132,7 +133,18 @@ const FR: CreatorWords = {
   err: 'Une erreur est survenue. Réessayez.', report: 'Signaler', preview: 'Aperçu', previewHint: 'Comment les visiteurs voient votre carte', nextSteps: 'Prochaines étapes',
 };
 
-export const creatorWords = (lang: Lang): CreatorWords => (lang === 'fr' ? FR : EN);
+const OTHER: Partial<Record<Lang, Partial<CreatorWords>>> = { es: CREATOR_ES, pt: CREATOR_PT, hi: CREATOR_HI };
+const MERGED: Partial<Record<Lang, CreatorWords>> = {};
+export const creatorWords = (lang: Lang): CreatorWords => {
+  if (lang === 'fr') return FR;
+  const extra = OTHER[lang];
+  if (!extra) return EN;
+  const hit = MERGED[lang];
+  if (hit) return hit;
+  const m: CreatorWords = { ...EN, ...extra, avail: { ...EN.avail, ...extra.avail }, mode: { ...EN.mode, ...extra.mode }, looking: { ...EN.looking, ...extra.looking }, availFor: { ...EN.availFor, ...extra.availFor }, social: { ...EN.social, ...extra.social }, vis: { ...EN.vis, ...extra.vis }, statuses: { ...EN.statuses, ...extra.statuses }, itemKind: { ...EN.itemKind, ...extra.itemKind }, errors: { ...EN.errors, ...extra.errors } };
+  MERGED[lang] = m;
+  return m;
+};
 export function creatorError(lang: Lang, message: string): string {
   const w = creatorWords(lang);
   const k = Object.keys(w.errors).find((e) => message.includes(e));

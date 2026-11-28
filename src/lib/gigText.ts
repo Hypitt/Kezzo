@@ -27,7 +27,33 @@ const FR: GigWords = {
   country: 'Pays', pickCountry: 'Choisissez votre pays', reference: 'Code de transaction', note: 'Note (facultatif)', send: 'Envoyer', sent: 'Envoyé. Un admin vérifiera votre paiement.', pending: 'Vous avez déjà cette demande en attente.', history: 'Vos demandes', noAccounts: 'Aucun compte de paiement n’est défini pour ce pays.',
   boostKinds: { featured_creator: 'Profil en vedette', promoted_service: 'Service promu', sponsored_opportunity: 'Mission sponsorisée' }, boostStatuses: { pending: 'En attente', approved: 'Approuvé', rejected: 'Rejeté' }, chooseService: 'Choisissez un service', chooseGig: 'Choisissez une mission', none: 'Rien de disponible.',
 };
-export const gigWords = (lang: Lang): GigWords => (lang === 'fr' ? FR : EN);
+const EXTRA: Partial<Record<Lang, Partial<GigWords>>> = {
+  es: {
+  budget: 'Presupuesto', currency: 'Moneda', creatorType: 'Tipo de creador buscado', anyCreator: 'Cualquier creador', budgetShown: (b) => `Presupuesto: ${b}`, sponsored: 'Patrocinado',
+  apply: 'Postularme como creador', applyT: 'Postularme a esta misión', applyMsg: '¿Por qué eres la persona indicada? (qué puedes entregar)', applyOffer: 'Tu precio (opcional)', applySend: 'Enviar candidatura', applied: 'Candidatura enviada.', withdraw: 'Retirar', needProfile: 'Crea y publica tu perfil de creador para postularte.', makeProfile: 'Crear mi perfil de creador', yourApp: 'Tu candidatura',
+  appsT: (n) => `Candidaturas (${n})`, appsNone: 'Aún no hay candidaturas.', statuses: { new: 'Nueva', shortlisted: 'Preseleccionada', accepted: 'Aceptada', declined: 'Rechazada', withdrawn: 'Retirada' }, shortlist: 'Preseleccionar', accept: 'Aceptar', decline: 'Rechazar', viewProfile: 'Ver perfil', message: 'Mensaje', offer: 'Oferta',
+  boostT: 'Gana más visibilidad', boostSub: 'Las opciones de pago se pagan a Kezzo fuera de la app. Un administrador revisa tu pago y activa la opción.', boostNone: 'La visibilidad de pago aún no está abierta.', chooseService: 'Elige un servicio', chooseGig: 'Elige una misión', none: 'Nada disponible.',
+},
+  pt: {
+  budget: 'Orçamento', currency: 'Moeda', creatorType: 'Tipo de criador procurado', anyCreator: 'Qualquer criador', budgetShown: (b) => `Orçamento: ${b}`, sponsored: 'Patrocinado',
+  apply: 'Candidatar-me como criador', applyT: 'Candidatar-me a esta missão', applyMsg: 'Por que você é a pessoa certa? (o que pode entregar)', applyOffer: 'Seu preço (opcional)', applySend: 'Enviar candidatura', applied: 'Candidatura enviada.', withdraw: 'Retirar', needProfile: 'Crie e publique seu perfil de criador para se candidatar.', makeProfile: 'Criar meu perfil de criador', yourApp: 'Sua candidatura',
+  appsT: (n) => `Candidaturas (${n})`, appsNone: 'Ainda não há candidaturas.', statuses: { new: 'Nova', shortlisted: 'Pré-selecionada', accepted: 'Aceita', declined: 'Recusada', withdrawn: 'Retirada' }, shortlist: 'Pré-selecionar', accept: 'Aceitar', decline: 'Recusar', viewProfile: 'Ver perfil', message: 'Mensagem', offer: 'Oferta',
+  boostT: 'Ganhe mais visibilidade', boostSub: 'As opções pagas são pagas ao Kezzo fora do app. Um administrador confere seu pagamento e ativa a opção.', boostNone: 'A visibilidade paga ainda não está aberta.', chooseService: 'Escolha um serviço', chooseGig: 'Escolha uma missão', none: 'Nada disponível.',
+},
+  hi: {
+  budget: 'बजट', currency: 'मुद्रा', creatorType: 'चाहिए किस तरह का क्रिएटर', anyCreator: 'कोई भी क्रिएटर', budgetShown: (b) => `बजट: ${b}`, sponsored: 'प्रायोजित',
+  apply: 'क्रिएटर के रूप में आवेदन करें', applyT: 'इस मिशन के लिए आवेदन करें', applyMsg: 'आप क्यों सही हैं? (आप क्या दे सकते हैं)', applyOffer: 'आपकी कीमत (वैकल्पिक)', applySend: 'आवेदन भेजें', applied: 'आवेदन भेजा गया।', withdraw: 'वापस लें', needProfile: 'आवेदन के लिए अपनी क्रिएटर प्रोफ़ाइल बनाएँ और प्रकाशित करें।', makeProfile: 'मेरी क्रिएटर प्रोफ़ाइल बनाएँ', yourApp: 'आपका आवेदन',
+  appsT: (n) => `आवेदन (${n})`, appsNone: 'अभी कोई आवेदन नहीं।', statuses: { new: 'नया', shortlisted: 'शॉर्टलिस्ट', accepted: 'स्वीकृत', declined: 'अस्वीकृत', withdrawn: 'वापस लिया' }, shortlist: 'शॉर्टलिस्ट करें', accept: 'स्वीकार करें', decline: 'अस्वीकार करें', viewProfile: 'प्रोफ़ाइल देखें', message: 'संदेश', offer: 'ऑफ़र',
+  boostT: 'ज़्यादा दृश्यता पाएँ', boostSub: 'सशुल्क विकल्पों का भुगतान ऐप के बाहर Kezzo को किया जाता है। एडमिन आपका भुगतान जाँचकर विकल्प चालू करता है।', boostNone: 'सशुल्क दृश्यता अभी उपलब्ध नहीं है।', chooseService: 'सेवा चुनें', chooseGig: 'मिशन चुनें', none: 'कुछ उपलब्ध नहीं।',
+},
+};
+const MERGED: Partial<Record<Lang, GigWords>> = {};
+export const gigWords = (lang: Lang): GigWords => {
+  if (lang === 'fr') return FR;
+  const extra = EXTRA[lang];
+  if (!extra) return EN;
+  return (MERGED[lang] ??= { ...EN, ...extra, statuses: { ...EN.statuses, ...extra.statuses } });
+};
 
 /** A safe embeddable player for a pasted video or audio link, or null when the site is not supported (then a normal link is shown). */
 export function embedFor(url: string | null | undefined): { src: string; audio: boolean } | null {

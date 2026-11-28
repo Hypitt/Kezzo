@@ -1,7 +1,7 @@
 import { REFERRAL } from '../lib/referralText';
 import { creatorWords } from '../lib/creators';
 import { useEffect, useState } from 'react';
-import { Gift, Palette, LogOut, Settings, X, type LucideIcon } from 'lucide-react';
+import { Gift, Palette, LogOut, Settings, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { useI18n } from '../state/I18n';
 import { useRouter } from '../state/Router';
@@ -107,6 +107,11 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           ))}
         </div>
 
+        {user && profile && (
+          <div className="shrink-0 border-t border-zinc-300 px-3 py-2">
+            <button type="button" onClick={() => open_('settings')} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-50"><Settings className="h-4 w-4 shrink-0" aria-hidden="true" />{t('settings')}</button>
+          </div>
+        )}
         <div className="shrink-0 space-y-2 border-t border-zinc-300 px-4 py-3">
           <div className="flex items-center justify-start gap-2">
             {user && profile && <InstallButton compact className="btn btn-sm border border-zinc-300 bg-white text-zinc-800" />}
@@ -115,7 +120,7 @@ export function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <div className="flex items-center gap-2">
               {admin && (
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => open_('admin')}>
-                  <Settings className="h-4 w-4" aria-hidden="true" />Admin
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />Admin
                 </button>
               )}
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => { onClose(); void signOut(); }}>
