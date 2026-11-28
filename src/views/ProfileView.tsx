@@ -297,8 +297,8 @@ export function OwnSettings({ profile }: { profile: Profile }) {
           />
           {t('email_messages')}
         </label>
-        <div className="space-y-2 rounded-lg border border-zinc-200 p-2">
-          <p className="text-xs font-semibold text-zinc-700">{EMAIL_PREFS[lang].title}</p>
+        <div className="space-y-2 border-t border-zinc-300 pt-3">
+          <h3 className="text-sm font-semibold">{EMAIL_PREFS[lang].title}</h3>
           {EMAIL_PREF_KEYS.map((k) => (
             <label key={k} className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm">
               <input
