@@ -57,6 +57,7 @@ function Directory() {
   }, [f, q, saved]);
   useEffect(() => { const t = setTimeout(() => { void run(0); }, 250); return () => clearTimeout(t); }, [run]);
 
+  const noFilters = !saved && !q.trim() && !Object.values(f).some(Boolean);
   const tops = useMemo(() => cats.filter((c) => !c.parent), [cats]);
   const subs = useMemo(() => cats.filter((c) => c.parent === f.cat), [cats, f.cat]);
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v, ...(k === 'cat' ? { sub: '' } : {}) }));
@@ -88,7 +89,7 @@ function Directory() {
           <label className="flex items-center gap-2"><input type="checkbox" checked={f.avail} onChange={(e) => set('avail', e.target.checked)} />{w.availOnly}</label>
         </div>
       )}
-      {rows === null ? <Loading /> : rows.length === 0 ? <Empty text={w.none} /> : (
+      {rows === null ? <Loading /> : rows.length === 0 ? (noFilters ? <Empty text={w.beFirst}><button type="button" className="btn btn-primary mt-3" onClick={() => go('creators', 'me')}>{w.become}</button></Empty> : <Empty text={w.none} />) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map((c) => <CreatorCard key={c.user_id} c={c} cats={cats} />)}</div>
           {more && <div className="text-center"><button type="button" className="btn btn-ghost" onClick={() => void run(rows.length)}>{w.more}</button></div>}

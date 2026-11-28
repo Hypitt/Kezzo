@@ -99,9 +99,9 @@ export function CreatorPage({ id }: { id: string }) {
         </div>
       </div>
 
-      <section className="space-y-2">
+      {items.length > 0 && <section className="space-y-2">
         <h2 className="text-sm font-semibold">{w.portfolio}</h2>
-        {items.length === 0 ? <p className="text-sm text-zinc-500">{w.emptyPortfolio}</p> : (
+        {(
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {items.map((it) => {
               const href = it.link ?? null;
@@ -144,11 +144,11 @@ export function CreatorPage({ id }: { id: string }) {
             })}
           </div>
         )}
-      </section>
+      </section>}
 
-      <section className="space-y-2">
+      {svcs.length > 0 && <section className="space-y-2">
         <h2 className="text-sm font-semibold">{w.services}</h2>
-        {svcs.length === 0 ? <p className="text-sm text-zinc-500">{w.emptyServices}</p> : svcs.map((s) => (
+        {svcs.map((s) => (
           <div key={s.id} className={`card space-y-2 text-sm text-zinc-900 ${s.promoted_until && Date.parse(s.promoted_until) > Date.now() ? 'border-amber-400' : ''}`}>
             {s.promoted_until && Date.parse(s.promoted_until) > Date.now() && <span className="inline-block rounded bg-amber-500 px-2 py-0.5 text-[10px] font-semibold text-white">{gigWords(lang).sponsored}</span>}
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -163,7 +163,7 @@ export function CreatorPage({ id }: { id: string }) {
             {!own && <button type="button" className="btn btn-primary btn-sm" onClick={() => openHire(s.id, s.title)}>{w.hire}</button>}
           </div>
         ))}
-      </section>
+      </section>}
 
       {(card.experience || card.skills.length > 0 || card.languages.length > 0 || card.areas_served.length > 0 || Object.keys(card.social).length > 0) && (
         <section className="card space-y-2 text-sm text-zinc-900">
@@ -175,15 +175,15 @@ export function CreatorPage({ id }: { id: string }) {
         </section>
       )}
 
-      <section className="space-y-2">
+      {reviews.length > 0 && <section className="space-y-2">
         <h2 className="text-sm font-semibold">{w.reviews}</h2>
-        {reviews.length === 0 ? <p className="text-sm text-zinc-500">{w.emptyReviews}</p> : reviews.map((r) => (
+        {reviews.map((r) => (
           <div key={r.id} className="card space-y-1 text-sm text-zinc-900">
             <p className="flex items-center gap-2"><span className="text-amber-600">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span><span className="text-xs text-zinc-500">{r.reviewer_name} · {new Date(r.created_at).toLocaleDateString(lang)}</span></p>
             {r.body && <p className="text-xs text-zinc-700">{r.body}</p>}
           </div>
         ))}
-      </section>
+      </section>}
 
       {!own && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 p-3 backdrop-blur sm:hidden">

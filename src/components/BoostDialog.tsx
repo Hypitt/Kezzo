@@ -1,4 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
+
+const enabledCache = new Map<string, boolean>();
+/** True when the admin has switched this paid option on (checked once per kind). */
+export function useBoostEnabled(kind: string): boolean {
+  const [on, setOn] = useState(enabledCache.get(kind) ?? false);
+  useEffect(() => {
+    if (enabledCache.has(kind)) return;
+    void supabase.from('marketplace_settings').select('value').eq('key', kind).maybeSingle().then(({ data }) => { const v = (data?.value as { enabled?: boolean } | undefined)?.enabled === true; enabledCache.set(kind, v); setOn(v); });
+  }, [kind]);
+  return on;
+}
+
 import { X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { creatorError, creatorWords } from '../lib/creators';

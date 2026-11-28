@@ -12,7 +12,7 @@ import { useToast } from '../state/Toast';
 import { ReportButton } from '../components/ReportButton';
 import { ShareButton } from '../components/ShareButton';
 import { ApplicationsList, ApplyDialog } from '../components/GigApply';
-import { BoostDialog } from '../components/BoostDialog';
+import { BoostDialog, useBoostEnabled } from '../components/BoostDialog';
 import { gigWords } from '../lib/gigText';
 import { catName, type Category } from '../lib/creators';
 import { formatPrice } from '../lib/market';
@@ -35,6 +35,7 @@ function Card({ o, mine, admin, startOpen = false, onEdit, onDeleted, onHide }: 
   const [applyOpen, setApplyOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
   const [boostOpen, setBoostOpen] = useState(false);
+  const sponsorOn = useBoostEnabled('sponsored_opportunity');
   const [appCount, setAppCount] = useState<number | null>(null);
   const { ensureAuth } = useAuth();
   const g = gigWords(lang);
@@ -68,7 +69,7 @@ function Card({ o, mine, admin, startOpen = false, onEdit, onDeleted, onHide }: 
         {o.link && <a className="btn bg-zinc-900 text-white hover:bg-zinc-700 btn-sm" href={o.link} target="_blank" rel="noopener noreferrer nofollow"><ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{w.apply}</a>}
         {o.kind === 'gig' && !mine && !closed && <button type="button" className="btn btn-primary btn-sm" onClick={() => { if (ensureAuth()) setApplyOpen(true); }}>{g.apply}</button>}
         {o.kind === 'gig' && mine && <button type="button" className="btn btn-primary btn-sm" aria-expanded={appsOpen} onClick={() => setAppsOpen((v) => !v)}>{g.appsT(appCount ?? 0)}</button>}
-        {o.kind === 'gig' && mine && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setBoostOpen(true)}>{g.boostSponsor}</button>}
+        {o.kind === 'gig' && mine && sponsorOn && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setBoostOpen(true)}>{g.boostSponsor}</button>}
         {o.contact && <span className="inline-flex items-center gap-1 text-xs text-zinc-700"><Mail className="h-3.5 w-3.5" aria-hidden="true" />{w.contact}: {o.contact}</span>}
       </div>
       {appsOpen && <ApplicationsList oppId={o.id} onCount={setAppCount} />}

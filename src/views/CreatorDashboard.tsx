@@ -23,7 +23,7 @@ const BLANK: MyProfile = {
 };
 const toggle = (list: string[], k: string): string[] => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
 
-/** "My creator space": everything for the professional side, separate from the normal social profile. */
+/** "My creator space": a short guided home, then one screen per job. Only what is useful right now is shown. */
 export function CreatorDashboard() {
   const { lang } = useI18n();
   const { user } = useAuth();
@@ -36,69 +36,99 @@ export function CreatorDashboard() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [svcs, setSvcs] = useState<Service[]>([]);
   const [reqs, setReqs] = useState<RequestRow[]>([]);
+  const [nReviews, setNReviews] = useState(0);
+  const [boostOn, setBoostOn] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
-    const [k, p, i, s, r] = await Promise.all([
+    const [k, p, i, s, r, ra, rb, st] = await Promise.all([
       supabase.from('creator_categories').select('key, parent, names, sort, enabled').eq('enabled', true).order('sort'),
       supabase.from('creator_profiles').select('*').eq('user_id', user.id).maybeSingle(),
       supabase.from('creator_portfolio').select('*').eq('owner_id', user.id).order('created_at', { ascending: false }),
       supabase.from('creator_services').select('*').eq('owner_id', user.id).order('created_at', { ascending: false }),
       supabase.rpc('creator_requests_mine'),
+      supabase.rpc('creator_reviews_list', { p_user: user.id, p_role: 'customer' }),
+      supabase.rpc('creator_reviews_list', { p_user: user.id, p_role: 'creator' }),
+      supabase.from('marketplace_settings').select('key, value').in('key', ['featured_creator', 'promoted_service']),
     ]);
     setCats((k.data as Category[] | null) ?? []);
     const prof = (p.data as MyProfile | null) ?? null;
     setMe(prof);
     setItems((i.data as PortfolioItem[] | null) ?? []);
     setSvcs((s.data as Service[] | null) ?? []);
-    setReqs(Array.isArray(r.data) ? (r.data as RequestRow[]) : []);
-    setPart((cur) => cur ?? (prof ? 'overview' : (Array.isArray(r.data) && r.data.length > 0 ? 'requests' : 'profile')));
+    const rl = Array.isArray(r.data) ? (r.data as RequestRow[]) : [];
+    setReqs(rl);
+    setNReviews((Array.isArray(ra.data) ? ra.data.length : 0) + (Array.isArray(rb.data) ? rb.data.length : 0));
+    setBoostOn(((st.data ?? []) as Array<{ value: { enabled?: boolean } }>).some((x) => x.value?.enabled === true));
+    setPart((cur) => cur ?? (prof ? 'overview' : 'profile'));
   }, [user]);
   useEffect(() => { void load(); }, [load]);
 
   const fail = (m: string) => toast(creatorError(lang, m), 'error');
   if (me === undefined || !part || !user) return <Loading />;
   const newCount = reqs.filter((r) => (r.role === 'creator' && r.status === 'new') || (r.role === 'customer' && r.status === 'quoted')).length;
-  const parts: Array<[Part, string]> = [['overview', w.tabOverview], ['profile', w.tabProfile], ['portfolio', w.tabPortfolio], ['services', w.tabServices], ['requests', w.tabRequests], ['reviews', w.tabReviews], ['boost', gigWords(lang).boostT], ['settings', w.tabSettings]];
+  const parts: Array<[Part, string]> = me
+    ? [['overview', w.tabOverview], ['profile', w.tabProfile], ['portfolio', w.tabPortfolio], ['services', w.tabServices], ...(reqs.length > 0 ? [['requests', w.tabRequests] as [Part, string]] : []), ...(nReviews > 0 ? [['reviews', w.tabReviews] as [Part, string]] : []), ...(boostOn ? [['boost', gigWords(lang).boostT] as [Part, string]] : []), ['settings', w.tabSettings]]
+    : [['profile', w.tabProfile], ...(reqs.length > 0 ? [['requests', w.tabRequests] as [Part, string]] : [])];
+  const shown: Part = parts.some(([k]) => k === part) ? part : parts[0][0];
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title={w.dash} sub={w.dashNote} action={me?.published ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('creators', user.id)}>{w.openProfile}</button> : undefined} />
-      <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        {parts.map(([k, l]) => <Chip key={k} active={part === k} onClick={() => setPart(k)}>{l}{k === 'requests' && newCount > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white">{newCount}</span>}</Chip>)}
-      </nav>
-      {part === 'overview' && <Overview me={me} items={items} svcs={svcs} reqs={reqs} go={setPart} />}
-      {part === 'profile' && <ProfileForm uid={user.id} me={me} cats={cats} onSaved={() => void load()} fail={fail} />}
-      {part === 'portfolio' && (me ? <PortfolioTab uid={user.id} items={items} onChanged={() => void load()} fail={fail} /> : <p className="text-sm text-zinc-500">{w.needProfile}</p>)}
-      {part === 'services' && (me ? <ServicesTab uid={user.id} svcs={svcs} cats={cats} onChanged={() => void load()} fail={fail} /> : <p className="text-sm text-zinc-500">{w.needProfile}</p>)}
-      {part === 'requests' && <RequestsTab reqs={reqs} onChanged={() => void load()} fail={fail} />}
-      {part === 'reviews' && <ReviewsTab uid={user.id} />}
-      {part === 'boost' && (me ? <BoostTab svcs={svcs} /> : <p className="text-sm text-zinc-500">{w.needProfile}</p>)}
-      {part === 'settings' && (me ? <SettingsTab me={me} onSaved={() => void load()} fail={fail} /> : <p className="text-sm text-zinc-500">{w.needProfile}</p>)}
+      <PageHeader title={w.dash} action={me?.published ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('creators', user.id)}>{w.openProfile}</button> : undefined} />
+      {parts.length > 1 && (
+        <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {parts.map(([k, l]) => <Chip key={k} active={shown === k} onClick={() => setPart(k)}>{l}{k === 'requests' && newCount > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 text-[10px] font-semibold text-white">{newCount}</span>}</Chip>)}
+        </nav>
+      )}
+      {shown === 'overview' && me && <Overview me={me} items={items} svcs={svcs} reqs={reqs} newCount={newCount} go={setPart} onChanged={() => void load()} fail={fail} />}
+      {shown === 'profile' && <ProfileForm uid={user.id} me={me} cats={cats} onSaved={() => { void load(); if (!me) setPart('overview'); }} fail={fail} />}
+      {shown === 'portfolio' && me && <PortfolioTab uid={user.id} items={items} onChanged={() => void load()} fail={fail} />}
+      {shown === 'services' && me && <ServicesTab uid={user.id} svcs={svcs} cats={cats} onChanged={() => void load()} fail={fail} />}
+      {shown === 'requests' && <RequestsTab reqs={reqs} onChanged={() => void load()} fail={fail} />}
+      {shown === 'reviews' && <ReviewsTab uid={user.id} />}
+      {shown === 'boost' && me && <BoostTab svcs={svcs} />}
+      {shown === 'settings' && me && <SettingsTab me={me} onSaved={() => void load()} fail={fail} />}
     </div>
   );
 }
 
-function Overview({ me, items, svcs, reqs, go }: { me: MyProfile | null; items: PortfolioItem[]; svcs: Service[]; reqs: RequestRow[]; go: (p: Part) => void }) {
+function Overview({ me, items, svcs, reqs, newCount, go, onChanged, fail }: { me: MyProfile; items: PortfolioItem[]; svcs: Service[]; reqs: RequestRow[]; newCount: number; go: (p: Part) => void; onChanged: () => void; fail: (m: string) => void }) {
   const { lang } = useI18n();
+  const { toast } = useToast();
   const w = creatorWords(lang);
   const done = reqs.filter((r) => r.role === 'creator' && r.status === 'completed' && r.agreed_amount);
   const totals = new Map<string, number>();
   for (const r of done) { const cur = (r.quote_currency || r.currency || '').toUpperCase(); totals.set(cur, (totals.get(cur) ?? 0) + Number(r.agreed_amount)); }
-  const steps: Array<[boolean, string, Part]> = [[Boolean(me), w.tabProfile, 'profile'], [items.length > 0, w.tabPortfolio, 'portfolio'], [svcs.length > 0, w.tabServices, 'services'], [Boolean(me?.published), w.publish, 'settings']];
+  const publish = async () => {
+    const { error } = await supabase.from('creator_profiles').update({ published: true }).eq('user_id', me.user_id);
+    if (error) return fail(error.message);
+    toast(w.liveNow);
+    onChanged();
+  };
+  const steps: Array<[boolean, string, Part]> = [[true, w.stepProfile, 'profile'], [items.length > 0, w.stepWork, 'portfolio'], [svcs.length > 0, `${w.stepService} (${w.optional})`, 'services']];
   return (
     <div className="space-y-3">
-      <div className="card space-y-2 text-sm text-zinc-900">
-        <p className="font-medium">{me?.published ? w.published : w.draft}</p>
-        <h2 className="text-sm font-semibold">{w.nextSteps}</h2>
-        <ul className="space-y-1">{steps.map(([ok, label, p]) => <li key={label}><button type="button" className="flex items-center gap-2 text-left" onClick={() => go(p)}><span className={ok ? 'text-emerald-600' : 'text-zinc-400'}>{ok ? '✓' : '○'}</span>{label}</button></li>)}</ul>
+      {newCount > 0 && (
+        <button type="button" onClick={() => go('requests')} className="flex w-full items-center justify-between gap-2 rounded-xl bg-red-50 p-3 text-left text-sm font-semibold text-red-800">
+          <span>{w.waitingReq(newCount)}</span><span className="underline">{w.seeAll}</span>
+        </button>
+      )}
+      {me.published ? (
+        <p className="rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800">✓ {w.liveNow}</p>
+      ) : (
+        <div className="card space-y-2 text-sm text-zinc-900"><p className="font-medium">{w.draft}</p><button type="button" className="btn btn-primary w-full" onClick={() => void publish()}>{w.goPublish}</button></div>
+      )}
+      <div className="card space-y-1 text-sm text-zinc-900">
+        {steps.map(([ok, label, p]) => (
+          <button key={label} type="button" className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-zinc-50" onClick={() => go(p)}>
+            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${ok ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-600'}`}>{ok ? '✓' : '+'}</span>
+            <span className="flex-1">{label}</span>
+          </button>
+        ))}
       </div>
-      <div className="card text-sm text-zinc-900">
-        <h2 className="text-sm font-semibold">{w.earnings}</h2>
-        <p className="text-xs text-zinc-500">{w.earningsNote}</p>
-        <p className="mt-1 text-lg font-bold">{totals.size === 0 ? '0' : Array.from(totals.entries()).map(([c, v]) => formatPrice(v, c, lang, '0', '')).join(' · ')}</p>
-        <p className="text-xs text-zinc-500">{done.length} · {w.tabRequests}</p>
-      </div>
+      {done.length > 0 && (
+        <div className="card text-sm text-zinc-900"><h2 className="text-sm font-semibold">{w.earnings}</h2><p className="mt-1 text-lg font-bold">{Array.from(totals.entries()).map(([c, v]) => formatPrice(v, c, lang, '0', '')).join(' · ')}</p></div>
+      )}
     </div>
   );
 }
@@ -133,7 +163,9 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
       languages: csvTitle(langs), skills: csv(skills, 15), social, experience: d.experience.trim(), years_experience: d.years_experience, starting_price: d.starting_price, currency: d.currency.trim().toUpperCase(),
       price_contact: d.price_contact, areas_served: csv(areas, 15), looking_for: d.looking_for, cover_path: d.cover_path,
     };
-    const { error } = await supabase.from('creator_profiles').upsert(row);
+    const { user_id: _id, ...changes } = row;
+    void _id;
+    const { error } = me ? await supabase.from('creator_profiles').update(changes).eq('user_id', uid) : await supabase.from('creator_profiles').insert(row);
     if (!error && me?.cover_path && me.cover_path !== d.cover_path) await removePublic('media-public', [me.cover_path]);
     setBusy(false);
     if (error) return fail(error.message);
@@ -143,11 +175,7 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
   const label = 'block text-xs font-semibold text-zinc-700';
   return (
     <form className="card space-y-3 text-sm text-zinc-900" onSubmit={save}>
-      <div className="flex items-center gap-3">
-        {d.cover_path ? <img src={publicUrl('media-public', d.cover_path)} alt="" className="h-16 w-28 rounded-lg object-cover" /> : <span className="h-16 w-28 rounded-lg bg-zinc-200" />}
-        <label className="btn btn-ghost btn-sm cursor-pointer">{w.fCover}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void cover(e.target.files?.[0]); e.target.value = ''; }} /></label>
-        {d.cover_path && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set('cover_path', null)}>{w.remove}</button>}
-      </div>
+      {!me && <p className="rounded-lg bg-accent/10 p-3 text-sm">{w.createIntro}</p>}
       <label className={label}>{w.fStage}<input className="input mt-1 w-full" value={d.stage_name} maxLength={60} onChange={(e) => set('stage_name', e.target.value)} /></label>
       <label className={label}>{w.fCategory}<select className="input mt-1 w-full" value={d.category} onChange={(e) => setD((x) => ({ ...x, category: e.target.value, subcats: [] }))}>{tops.map((c) => <option key={c.key} value={c.key}>{catName(cats, c.key, lang)}</option>)}</select></label>
       {subs.length > 0 && <div><p className={label}>{w.fSubs}</p><div className="mt-1 flex flex-wrap gap-2">{subs.map((s) => <Chip key={s.key} active={d.subcats.includes(s.key)} onClick={() => set('subcats', toggle(d.subcats, s.key))}>{catName(cats, s.key, lang)}</Chip>)}</div></div>}
@@ -156,18 +184,28 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
         <label className={label}>{w.fCountry}<input className="input mt-1 w-full" value={d.country} maxLength={60} onChange={(e) => set('country', e.target.value)} /></label>
         <label className={label}>{w.fCity}<input className="input mt-1 w-full" value={d.city} maxLength={80} onChange={(e) => set('city', e.target.value)} /></label>
       </div>
-      <label className={label}>{w.fLangs}<input className="input mt-1 w-full" value={langs} placeholder={w.fLangsHint} onChange={(e) => setLangs(e.target.value)} /></label>
-      <label className={label}>{w.fSkills}<input className="input mt-1 w-full" value={skills} placeholder={w.fSkillsHint} onChange={(e) => setSkills(e.target.value)} /></label>
-      <label className={label}>{w.fExperience}<textarea className="input mt-1 w-full" rows={4} value={d.experience} maxLength={1500} onChange={(e) => set('experience', e.target.value)} /></label>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <label className={label}>{w.fYears}<input className="input mt-1 w-full" type="number" min={0} max={80} value={d.years_experience ?? ''} onChange={(e) => set('years_experience', e.target.value === '' ? null : Number(e.target.value))} /></label>
+      <div className="grid gap-2 sm:grid-cols-2">
         <label className={label}>{w.fPrice}<input className="input mt-1 w-full" type="number" min={0} step="any" value={d.starting_price ?? ''} onChange={(e) => set('starting_price', e.target.value === '' ? null : Number(e.target.value))} /></label>
         <label className={label}>{w.hireCurrency}<input className="input mt-1 w-full" value={d.currency} maxLength={8} placeholder="USD" onChange={(e) => set('currency', e.target.value)} /></label>
       </div>
       <label className="flex items-center gap-2"><input type="checkbox" checked={d.price_contact} onChange={(e) => set('price_contact', e.target.checked)} />{w.fPriceContact}</label>
+      <details className="rounded-lg border border-zinc-200 p-3">
+        <summary className="cursor-pointer text-sm font-semibold">{w.moreDetails}</summary>
+        <div className="mt-3 space-y-3">
+          <div className="flex items-center gap-3">
+        {d.cover_path ? <img src={publicUrl('media-public', d.cover_path)} alt="" className="h-16 w-28 rounded-lg object-cover" /> : <span className="h-16 w-28 rounded-lg bg-zinc-200" />}
+        <label className="btn btn-ghost btn-sm cursor-pointer">{w.fCover}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void cover(e.target.files?.[0]); e.target.value = ''; }} /></label>
+        {d.cover_path && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set('cover_path', null)}>{w.remove}</button>}
+          </div>
+      <label className={label}>{w.fLangs}<input className="input mt-1 w-full" value={langs} placeholder={w.fLangsHint} onChange={(e) => setLangs(e.target.value)} /></label>
+      <label className={label}>{w.fSkills}<input className="input mt-1 w-full" value={skills} placeholder={w.fSkillsHint} onChange={(e) => setSkills(e.target.value)} /></label>
+      <label className={label}>{w.fExperience}<textarea className="input mt-1 w-full" rows={4} value={d.experience} maxLength={1500} onChange={(e) => set('experience', e.target.value)} /></label>
+        <label className={label}>{w.fYears}<input className="input mt-1 w-full" type="number" min={0} max={80} value={d.years_experience ?? ''} onChange={(e) => set('years_experience', e.target.value === '' ? null : Number(e.target.value))} /></label>
       <label className={label}>{w.fAreas}<input className="input mt-1 w-full" value={areas} placeholder={w.fAreasHint} onChange={(e) => setAreas(e.target.value)} /></label>
       <div><p className={label}>{w.fLooking}</p><div className="mt-1 flex flex-wrap gap-2">{LOOKING_FOR.map((k) => <Chip key={k} active={d.looking_for.includes(k)} onClick={() => set('looking_for', toggle(d.looking_for, k))}>{w.looking[k]}</Chip>)}</div></div>
       <div><p className={label}>{w.fSocial}</p><div className="mt-1 grid gap-2 sm:grid-cols-2">{SOCIALS.map((k) => <input key={k} className="input" type="url" placeholder={w.social[k]} aria-label={w.social[k]} value={d.social[k] ?? ''} maxLength={200} onChange={(e) => set('social', { ...d.social, [k]: e.target.value })} />)}</div></div>
+        </div>
+      </details>
       <button className="btn btn-primary w-full" disabled={busy}>{w.saveBtn}</button>
     </form>
   );
@@ -458,7 +496,7 @@ function ReviewsTab({ uid }: { uid: string }) {
       {rows.length === 0 ? <p className="text-sm text-zinc-500">{w.emptyReviews}</p> : rows.map((r) => <div key={r.id} className="card text-sm text-zinc-900"><p><span className="text-amber-600">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span> <span className="text-xs text-zinc-500">{r.reviewer_name}</span></p>{r.body && <p className="text-xs text-zinc-700">{r.body}</p>}</div>)}
     </section>
   );
-  return <div className="space-y-4">{block(w.fromCustomers, a)}{block(w.forCustomers, b)}</div>;
+  return <div className="space-y-4">{a.length > 0 && block(w.fromCustomers, a)}{b.length > 0 && block(w.forCustomers, b)}</div>;
 }
 
 interface BoostRow { id: string; kind: string; days: number; amount: number; currency: string; reference: string; status: string; created_at: string }

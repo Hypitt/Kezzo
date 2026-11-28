@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Crown, Heart, Star, ImagePlus, MapPin, MessageCircle, Pencil, Plus, Share2, ChevronDown, SlidersHorizontal, Store, Trash2, X, Palette } from 'lucide-react';
-import { creatorWords } from '../lib/creators';
+import { ArrowLeft, Crown, Heart, Star, ImagePlus, MapPin, MessageCircle, Pencil, Plus, Share2, ChevronDown, SlidersHorizontal, Store, Trash2, X } from 'lucide-react';
 import type { Lang } from '../lib/types';
 import { supabase } from '../lib/supabase';
 import { PUBLIC_PROFILE } from '../lib/data';
@@ -531,12 +530,6 @@ export function MarketView({ shop }: { shop?: string }) {
       {!shop && <PageHeader title={w.title} sub={w.sub}
         action={<div className="flex gap-2">{user && <button type="button" className="btn btn-ghost" onClick={() => go('market', user.id)}><Store className="h-4 w-4" aria-hidden="true" />{sw.myShop}</button>}<button type="button" className="btn bg-zinc-900 text-white hover:bg-zinc-700" onClick={() => (user ? setForm({ open: true, editing: null }) : openAuth('signup'))}><Plus className="h-4 w-4" aria-hidden="true" />{w.sell}</button></div>} />}
 
-      {!shop && (
-        <button type="button" onClick={() => go('creators')} className="flex w-full items-center gap-3 rounded-xl border border-accent/40 bg-accent/5 p-3 text-left text-zinc-900 hover:bg-accent/10">
-          <Palette className="h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
-          <span className="min-w-0"><span className="block text-sm font-semibold">{creatorWords(lang).title}</span><span className="block text-xs text-zinc-600">{creatorWords(lang).sub}</span></span>
-        </button>
-      )}
 
       {form.open && <Form editing={form.editing} onCancel={() => setForm({ open: false, editing: null })} onDone={() => { setForm({ open: false, editing: null }); load(); }} />}
 
