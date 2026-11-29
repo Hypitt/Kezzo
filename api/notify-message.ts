@@ -1,5 +1,6 @@
 import { adminClient, authenticate, HttpError, readBody, route, UUID_RE } from './_lib/server';
 import { optOutSignature } from './_lib/optout';
+import { handleEvent } from './_lib/event-mail';
 
 /**
  * POST /api/notify-message  { messageId }       a direct message just sent
@@ -58,6 +59,8 @@ function compose(person: Person, link: string, optOut: string) {
 }
 
 export default route(async (req, res) => {
+  // Other kinds of emails (requests, missions, reviews, followers) share this endpoint: Vercel's free plan allows only 12 functions.
+  if (typeof readBody(req).kind === 'string') return handleEvent(req, res);
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) {
