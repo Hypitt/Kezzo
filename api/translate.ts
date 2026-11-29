@@ -103,6 +103,68 @@ async function translateMany(db: SupabaseClient, items: { t: string; s: string }
   return out;
 }
 
+// ---- website texts: a language model that sees the whole text (more accurate than the sentence-by-sentence translator)
+const SITE_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const SITE_LANG: Record<string, string> = {
+  en: 'English',
+  fr: 'French (as written in Canada/Quebec; formal "vous"; in French, put no space before ? or !)',
+  es: 'Spanish (neutral Latin American; informal "tú" if the source speaks to the reader informally)',
+  pt: 'Portuguese (Brazilian)',
+  hi: 'Hindi (Devanagari script; respectful "आप" form; keep common English tech words such as live, feed, group, battle in Devanagari or Latin as Hindi speakers normally write them)',
+};
+
+function cleanSite(out: string, source: string): string {
+  let t = out.trim();
+  t = t.replace(/^here(?: is|\u2019s) the [a-z ]{0,30}translation[^\n:]{0,30}:\s*/i, '');
+  if (/^["\u201c\u00ab].*["\u201d\u00bb]$/s.test(t) && !/^["\u201c\u00ab]/.test(source.trim())) t = t.slice(1, -1).trim();
+  return t;
+}
+
+async function translateSiteText(text: string, source: string, target: string): Promise<string> {
+  const system = [
+    'You are a professional translator of website copy for Kezzo, a social platform where creators, artists and communities share culture, go live, compete in battles, sell online and manage community savings groups.',
+    `Translate the user's text from ${SITE_LANG[source] ?? source} into ${SITE_LANG[target] ?? target}.`,
+    'Rules: keep the exact meaning, tone and register; sound natural to a native reader, not word-for-word; do not add, remove or explain anything; keep brand and company names unchanged (Kezzo, WeDIL Inc.); keep numbers, emoji, URLs and symbols; keep every line break and blank line exactly where they are; a literal \\n\\n marker stays as it is.',
+    'Reply with the translation only: no quotes, no notes, no preface.',
+  ].join(' ');
+  const r = await run(SITE_MODEL, { messages: [{ role: 'system', content: system }, { role: 'user', content: text }], temperature: 0, max_tokens: Math.min(2048, Math.max(256, text.length * 4)) });
+  const out = typeof r.response === 'string' ? cleanSite(r.response, text) : '';
+  const ratio = out.length / Math.max(1, text.length);
+  const paragraphs = (x: string) => x.split(/\n\s*\n/).filter((q) => q.trim()).length;
+  if (!out || ratio < 0.25 || ratio > 4 || paragraphs(out) !== paragraphs(text)) throw new HttpError(502, 'Translation did not look right');
+  if (target === 'hi' && !/[\u0900-\u097F]/.test(out) && /[a-z]{4}/i.test(text)) throw new HttpError(502, 'Translation did not look right');
+  return out;
+}
+
+/** Website texts: the language model first, the plain translator if the model fails. Saved under their own key. */
+async function translateSiteMany(db: SupabaseClient, items: { t: string; s: string }[], target: string): Promise<string[]> {
+  const out: string[] = items.map((i) => i.t);
+  const todo = items.map((it, idx) => ({ ...it, idx, h: hash(`site|${it.s}`, it.t) })).filter((x) => x.s !== target && x.t.trim());
+  if (!todo.length) return out;
+  const { data: saved } = await db.from('translations').select('h,body').eq('lang', target).in('h', [...new Set(todo.map((x) => x.h))]);
+  const have = new Map((saved ?? []).map((r) => [r.h as string, r.body as string]));
+  const queue = todo.filter((x) => !have.has(x.h));
+  const done = new Map<string, string>();
+  let next = 0;
+  const worker = async () => {
+    while (next < queue.length) {
+      const x = queue[next++];
+      if (done.has(x.h)) continue;
+      let body: string;
+      try { body = await translateSiteText(x.t, x.s, target); } catch (err) {
+        if (err instanceof HttpError && err.status === 429) throw err;
+        try { body = await translateSiteText(x.t, x.s, target); } catch { body = (await translateMany(db, [{ t: x.t, s: x.s }], target))[0]; }
+      }
+      done.set(x.h, body);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  const fresh = [...done].map(([h, body]) => ({ h, lang: target, body }));
+  if (fresh.length) await db.from('translations').upsert(fresh, { onConflict: 'h,lang', ignoreDuplicates: true });
+  for (const x of todo) out[x.idx] = have.get(x.h) ?? done.get(x.h) ?? x.t;
+  return out;
+}
+
 function parseVtt(vtt: string): Cue[] {
   const cues: Cue[] = [];
   const time = (v: string) => { const p = v.split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
@@ -145,6 +207,23 @@ export default route(async (req, res) => {
     const { data: ok } = await db.rpc('ai_take', { p_user: user.id, p_n: items.length, p_cap: DAY_TEXTS });
     if (ok === false) throw new HttpError(429, 'Daily translation limit reached');
     res.status(200).json({ out: await translateMany(db, items, target) });
+    return;
+  }
+
+  if (action === 'site') {
+    // Only admins write the website's texts.
+    const { data: adminRow } = await db.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (!adminRow) throw new HttpError(403, 'Admins only');
+    if (!(LANGS as readonly string[]).includes(target)) throw new HttpError(400, 'Unsupported language');
+    const raw = Array.isArray(body.items) ? body.items : [];
+    if (raw.length === 0 || raw.length > MAX_ITEMS) throw new HttpError(400, 'Between 1 and 25 texts');
+    const items = raw.map((r) => {
+      const o = r as { t?: unknown; s?: unknown };
+      const s = String(o.s ?? '');
+      if (!/^[a-z]{2,3}$/.test(s)) throw new HttpError(400, 'Unknown source language');
+      return { t: String(o.t ?? '').slice(0, MAX_CHARS), s };
+    });
+    res.status(200).json({ out: await translateSiteMany(db, items, target) });
     return;
   }
 

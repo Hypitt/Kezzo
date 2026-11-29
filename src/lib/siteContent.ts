@@ -140,7 +140,9 @@ export async function withTranslations(c: SiteContent): Promise<SiteContent> {
   for (const [l, items] of Object.entries(todo)) {
     for (let i = 0; i < items.length; i += 20) {
       const group = items.slice(i, i + 20);
-      const res = await api<{ out: string[] }>('translate', { action: 'text', target: l, items: group.map((g) => ({ t: g.t, s: g.s })) });
+      const batch = group.map((g) => ({ t: g.t, s: g.s }));
+      // 'site' uses a language model that reads the whole text; fall back to the plain translator if it is not available.
+      const res = await api<{ out: string[] }>('translate', { action: 'site', target: l, items: batch }).catch(() => api<{ out: string[] }>('translate', { action: 'text', target: l, items: batch }));
       group.forEach((g, k) => { texts[l][g.p] = res.out[k] || g.t; auto[l].add(g.p); });
     }
   }
