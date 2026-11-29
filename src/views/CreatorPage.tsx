@@ -71,7 +71,7 @@ export function CreatorPage({ id }: { id: string }) {
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-24">
       <div className="card overflow-hidden p-0 text-zinc-900">
-        {card.cover_path ? <img src={publicUrl('media-public', card.cover_path)} alt="" className="h-40 w-full object-cover" /> : <div className="h-40 w-full bg-gradient-to-br from-accent/30 to-zinc-200" />}
+        {card.cover_path ? <img loading="lazy" decoding="async" src={publicUrl('media-public', card.cover_path)} alt="" className="h-40 w-full object-cover" /> : <div className="h-40 w-full bg-gradient-to-br from-accent/30 to-zinc-200" />}
         <div className="space-y-2 p-4">
           <div className="-mt-12 flex items-end justify-between gap-2">
             <span className="rounded-full border-4 border-white"><Avatar p={{ display_name: name, avatar_url: creatorAvatar(card) }} size={72} /></span>

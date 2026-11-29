@@ -11,7 +11,10 @@ export function AutoVideo({ src, label, className }: { src: string; label: strin
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const seen = useRef(false);
-  const free = r2Enabled && src.startsWith(`${R2_URL}/`);
+  // Slow or data-saving connections never autoplay: only the first frame is fetched when the tile is tapped.
+  const nav = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } });
+  const thrifty = !!nav?.connection?.saveData || /(^|-)[23]g$/.test(nav?.connection?.effectiveType ?? '');
+  const free = r2Enabled && src.startsWith(`${R2_URL}/`) && !thrifty;
 
   useEffect(() => {
     const v = ref.current;
@@ -26,5 +29,5 @@ export function AutoVideo({ src, label, className }: { src: string; label: strin
     return () => { load.disconnect(); play?.disconnect(); v.pause(); };
   }, [free]);
 
-  return <video ref={ref} src={near ? `${src}#t=0.1` : undefined} muted loop playsInline autoPlay={free} preload={near ? 'metadata' : 'none'} aria-label={label} tabIndex={-1} className={className} onLoadedData={() => { const v = ref.current; if (v && seen.current && v.paused) { v.muted = true; void v.play().catch(() => undefined); } }} />;
+  return <video ref={ref} src={near ? `${src}#t=0.1` : undefined} muted loop playsInline autoPlay={free} preload={near && !thrifty ? 'metadata' : 'none'} aria-label={label} tabIndex={-1} className={className} onLoadedData={() => { const v = ref.current; if (v && seen.current && v.paused) { v.muted = true; void v.play().catch(() => undefined); } }} />;
 }

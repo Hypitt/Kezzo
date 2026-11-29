@@ -259,7 +259,7 @@ function PostForm({ contest = false, contestId }: { contest?: boolean; contestId
               <ul className="mt-3 grid grid-cols-5 gap-2" aria-label={t('photos')}>
                 {files.map((f, i) => (
                   <li key={`${f.name}-${i}`} className="relative aspect-square overflow-hidden rounded-lg bg-zinc-100">
-                    <img src={previews[i]} alt="" className="h-full w-full object-cover" />
+                    <img loading="lazy" decoding="async" src={previews[i]} alt="" className="h-full w-full object-cover" />
                     <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] font-semibold text-white">{i + 1}</span>
                     {!busy && (
                       <button type="button" className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white" onClick={() => removePhoto(i)} aria-label={t('delete')}>
@@ -481,7 +481,7 @@ function StatusForm() {
     <form onSubmit={save} className="space-y-4">
       {active && (
         <div className="space-y-2 rounded-lg bg-zinc-100 px-3 py-2 text-sm">
-          {profile?.status_image_url && <img src={profile.status_image_url} alt="" className="max-h-40 rounded-lg object-cover" />}
+          {profile?.status_image_url && <img loading="lazy" decoding="async" src={profile.status_image_url} alt="" className="max-h-40 rounded-lg object-cover" />}
           {profile?.status_text && <p>{t('current_status')}: <strong>{profile.status_text}</strong></p>}
         </div>
       )}
@@ -495,7 +495,7 @@ function StatusForm() {
         <input id="sf-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={busy} onChange={(e) => setImage(e.target.files?.[0] ?? null)} className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm" />
         {preview && (
           <div className="mt-2 flex items-start gap-3">
-            <img src={preview} alt={t('status_picture_preview')} className="max-h-40 rounded-lg object-cover" />
+            <img loading="lazy" decoding="async" src={preview} alt={t('status_picture_preview')} className="max-h-40 rounded-lg object-cover" />
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setImage(null)} disabled={busy}>{t('remove')}</button>
           </div>
         )}

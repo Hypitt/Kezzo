@@ -250,7 +250,7 @@ export function AdminPremium() {
             <input className="input" placeholder={a.accNumberHelp} aria-label={a.accNumberHelp} value={na.account_number} maxLength={80} onChange={(e) => setNa({ ...na, account_number: e.target.value })} />
             <input className="input sm:col-span-2" type="url" placeholder={a.link} aria-label={a.link} value={na.pay_link} maxLength={300} onChange={(e) => setNa({ ...na, pay_link: e.target.value })} />
             <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-              {na.qr_data && <img src={na.qr_data} alt="" className="h-24 w-24 rounded border border-zinc-200 object-contain" />}
+              {na.qr_data && <img loading="lazy" decoding="async" src={na.qr_data} alt="" className="h-24 w-24 rounded border border-zinc-200 object-contain" />}
               <label className="btn btn-ghost btn-sm cursor-pointer">{na.qr_data ? a.qrChange : a.qrAdd}<input type="file" accept="image/*" className="sr-only" onChange={(e) => { void pickQr(e.target.files?.[0]); e.target.value = ''; }} /></label>
               {na.qr_data && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setNa({ ...na, qr_data: '' })}>{a.qrRemove}</button>}
             </div>

@@ -6,8 +6,8 @@
 export function Logo({ className = 'h-8' }: { className?: string }) {
   return (
     <span className={`relative inline-block shrink-0 overflow-hidden ${className}`} style={{ aspectRatio: '1501 / 697' }} role="img" aria-label="Kezzo">
-      <img
-        src="/logo.png" alt="" width={800} height={800} decoding="async"
+      <img decoding="async"
+        src="/logo.png" alt="" width={800} height={800}
         style={{ position: 'absolute', left: '-21.12%', top: '-68.72%', width: '133.24%', maxWidth: 'none', height: 'auto' }}
       />
     </span>

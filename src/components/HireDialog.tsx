@@ -64,7 +64,7 @@ export function HireDialog({ creatorId, serviceId, serviceTitle, onClose, onSent
         <div className="space-y-2">
           <p className="text-xs text-zinc-600">{w.hireFiles}</p>
           <div className="flex flex-wrap gap-2">
-            {files.map((p) => <span key={p} className="relative"><img src={publicUrl('media-public', p)} alt="" className="h-16 w-16 rounded-lg object-cover" /><button type="button" className="absolute -right-1 -top-1 rounded-full bg-zinc-900 p-0.5 text-white" aria-label={w.remove} onClick={() => setFiles(files.filter((x) => x !== p))}><X className="h-3 w-3" aria-hidden="true" /></button></span>)}
+            {files.map((p) => <span key={p} className="relative"><img loading="lazy" decoding="async" src={publicUrl('media-public', p)} alt="" className="h-16 w-16 rounded-lg object-cover" /><button type="button" className="absolute -right-1 -top-1 rounded-full bg-zinc-900 p-0.5 text-white" aria-label={w.remove} onClick={() => setFiles(files.filter((x) => x !== p))}><X className="h-3 w-3" aria-hidden="true" /></button></span>)}
             {files.length < 5 && <label className="btn btn-ghost btn-sm cursor-pointer">{w.addFile}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void addFile(e.target.files?.[0]); e.target.value = ''; }} /></label>}
           </div>
         </div>

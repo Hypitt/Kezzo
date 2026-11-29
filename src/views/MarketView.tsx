@@ -247,7 +247,7 @@ function Form({ editing, onDone, onCancel }: { editing: Listing | null; onDone: 
         <div className="flex flex-wrap gap-2">
           {photos.map((p) => (
             <div key={p} className="relative h-20 w-20">
-              <img src={publicUrl('media-public', p)} alt="" className="h-full w-full rounded-lg object-cover" />
+              <img loading="lazy" decoding="async" src={publicUrl('media-public', p)} alt="" className="h-full w-full rounded-lg object-cover" />
               <button type="button" aria-label={w.removePhoto} className="absolute -right-1.5 -top-1.5 rounded-full bg-zinc-900 p-1 text-white" onClick={() => setPhotos((l) => l.filter((x) => x !== p))}><X className="h-3 w-3" aria-hidden="true" /></button>
             </div>
           ))}
@@ -322,7 +322,7 @@ function ShopEditor({ ownerId, shop, onCancel, onSaved }: { ownerId: string; sho
 
   const pickerRow = (label: string, path: string | null, which: 'logo' | 'cover', set: (v: null) => void) => (
     <div className="flex items-center gap-3">
-      {path ? <img src={publicUrl('media-public', path)} alt="" className={which === 'logo' ? 'h-14 w-14 rounded-full object-cover' : 'h-14 w-28 rounded-lg object-cover'} /> : <span className={`${which === 'logo' ? 'h-14 w-14 rounded-full' : 'h-14 w-28 rounded-lg'} flex items-center justify-center bg-stone-100 text-zinc-400`}><ImagePlus className="h-5 w-5" aria-hidden="true" /></span>}
+      {path ? <img loading="lazy" decoding="async" src={publicUrl('media-public', path)} alt="" className={which === 'logo' ? 'h-14 w-14 rounded-full object-cover' : 'h-14 w-28 rounded-lg object-cover'} /> : <span className={`${which === 'logo' ? 'h-14 w-14 rounded-full' : 'h-14 w-28 rounded-lg'} flex items-center justify-center bg-stone-100 text-zinc-400`}><ImagePlus className="h-5 w-5" aria-hidden="true" /></span>}
       <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{label}</p></div>
       <label className="btn btn-ghost btn-sm cursor-pointer">{sw.change}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void pick(e.target.files?.[0], which); e.target.value = ''; }} /></label>
       {path && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set(null)}>{sw.remove}</button>}
@@ -501,12 +501,12 @@ export function MarketView({ shop }: { shop?: string }) {
       {shop && (
         <section className="card overflow-hidden p-0 text-zinc-900">
           <div className="relative h-32 bg-gradient-to-br from-zinc-800 to-zinc-600 sm:h-44">
-            {shopRow?.cover_path && <img src={publicUrl('media-public', shopRow.cover_path)} alt="" className="h-full w-full object-cover" />}
+            {shopRow?.cover_path && <img loading="lazy" decoding="async" src={publicUrl('media-public', shopRow.cover_path)} alt="" className="h-full w-full object-cover" />}
             <button type="button" className="btn btn-sm absolute left-2 top-2 bg-white/90 text-zinc-900 hover:bg-white" onClick={() => go('market')}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{w.title}</button>
           </div>
           <div className="flex flex-wrap items-end gap-3 px-4 pb-4">
             {shopRow?.logo_path
-              ? <img src={publicUrl('media-public', shopRow.logo_path)} alt="" className="-mt-8 h-16 w-16 shrink-0 rounded-full border-4 border-white bg-white object-cover" />
+              ? <img loading="lazy" decoding="async" src={publicUrl('media-public', shopRow.logo_path)} alt="" className="-mt-8 h-16 w-16 shrink-0 rounded-full border-4 border-white bg-white object-cover" />
               : owner && <span className="-mt-8 rounded-full border-4 border-white bg-white"><Avatar p={owner} size={56} /></span>}
             <div className="min-w-0 flex-1 pt-2">
               <h1 className="truncate font-display text-lg font-bold">{shopRow?.name || (owner ? w.shopOf(owner.display_name) : w.title)}</h1>

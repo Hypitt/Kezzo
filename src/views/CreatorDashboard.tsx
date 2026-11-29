@@ -209,7 +209,7 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
       </div>
       <label className="flex items-center gap-2"><input type="checkbox" checked={d.price_contact} onChange={(e) => set('price_contact', e.target.checked)} />{w.fPriceContact}</label>
       <div className="flex items-center gap-3">
-        {d.photo_path ? <img src={publicUrl('media-public', d.photo_path)} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-200 text-xs text-zinc-500">{lang === 'fr' ? 'Profil' : 'Photo'}</span>}
+        {d.photo_path ? <img loading="lazy" decoding="async" src={publicUrl('media-public', d.photo_path)} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-200 text-xs text-zinc-500">{lang === 'fr' ? 'Profil' : 'Photo'}</span>}
         <div className="space-y-1">
           <label className="btn btn-ghost btn-sm cursor-pointer">{lang === 'fr' ? 'Photo pour le marché créateurs' : 'Marketplace profile photo'}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void photo(e.target.files?.[0]); e.target.value = ''; }} /></label>
           <p className="text-xs text-zinc-500">{lang === 'fr' ? 'Différente de votre photo du profil social. Sans photo ici, votre photo sociale est utilisée.' : 'Can differ from your social profile picture. Without one, your social picture is used.'}</p>
@@ -220,7 +220,7 @@ function ProfileForm({ uid, me, cats, onSaved, fail }: { uid: string; me: MyProf
         <summary className="cursor-pointer text-sm font-semibold">{w.moreDetails}</summary>
         <div className="mt-3 space-y-3">
           <div className="flex items-center gap-3">
-        {d.cover_path ? <img src={publicUrl('media-public', d.cover_path)} alt="" className="h-16 w-28 rounded-lg object-cover" /> : <span className="h-16 w-28 rounded-lg bg-zinc-200" />}
+        {d.cover_path ? <img loading="lazy" decoding="async" src={publicUrl('media-public', d.cover_path)} alt="" className="h-16 w-28 rounded-lg object-cover" /> : <span className="h-16 w-28 rounded-lg bg-zinc-200" />}
         <label className="btn btn-ghost btn-sm cursor-pointer">{w.fCover}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void cover(e.target.files?.[0]); e.target.value = ''; }} /></label>
         {d.cover_path && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set('cover_path', null)}>{w.remove}</button>}
           </div>
@@ -322,7 +322,7 @@ function PortfolioTab({ startKind, uid, items, onChanged, fail }: { uid: string;
         <input className="input w-full" placeholder={w.fTitle} aria-label={w.fTitle} value={d.title} maxLength={120} onChange={(e) => setD({ ...d, title: e.target.value })} />
         {d.kind === 'photo' && (
           <div className="flex items-center gap-2">
-            {path && <img src={publicUrl('media-public', path)} alt="" className="h-16 w-16 rounded-lg object-cover" />}
+            {path && <img loading="lazy" decoding="async" src={publicUrl('media-public', path)} alt="" className="h-16 w-16 rounded-lg object-cover" />}
             <label className="btn btn-ghost btn-sm cursor-pointer">{w.upload}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
           </div>
         )}
@@ -352,7 +352,7 @@ function PortfolioTab({ startKind, uid, items, onChanged, fail }: { uid: string;
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((it) => (
           <div key={it.id} className="card space-y-1 p-2 text-xs text-zinc-900">
-            {it.media_path && it.kind === 'video' ? <video src={publicUrl('media-public', it.media_path)} preload="metadata" muted playsInline className="aspect-square w-full rounded-lg bg-black object-cover" /> : it.media_path && it.kind === 'audio' ? <div className="flex aspect-square items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">{w.itemKind.audio}</div> : it.media_path ? <img src={publicUrl('media-public', it.media_path)} alt="" className="aspect-square w-full rounded-lg object-cover" /> : <div className="flex aspect-square items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">{w.itemKind[it.kind]}</div>}
+            {it.media_path && it.kind === 'video' ? <video src={publicUrl('media-public', it.media_path)} preload="none" muted playsInline className="aspect-square w-full rounded-lg bg-black object-cover" /> : it.media_path && it.kind === 'audio' ? <div className="flex aspect-square items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">{w.itemKind.audio}</div> : it.media_path ? <img loading="lazy" decoding="async" src={publicUrl('media-public', it.media_path)} alt="" className="aspect-square w-full rounded-lg object-cover" /> : <div className="flex aspect-square items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">{w.itemKind[it.kind]}</div>}
             <p className="truncate font-medium">{it.title || w.itemKind[it.kind]}</p>
             <div className="flex flex-wrap gap-1">
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => void togglePublic(it)}>{it.public ? <Eye className="h-3.5 w-3.5" aria-label={w.fPublic} /> : <EyeOff className="h-3.5 w-3.5" aria-label={w.fPublic} />}</button>
@@ -430,7 +430,7 @@ function ServicesTab({ uid, svcs, cats, onChanged, fail }: { uid: string; svcs: 
           <textarea className="input w-full" rows={2} placeholder={w.fReq} aria-label={w.fReq} value={d.requirements} maxLength={600} onChange={(e) => setD({ ...d, requirements: e.target.value })} />
           <input className="input w-full" type="url" placeholder={w.fVideo} aria-label={w.fVideo} value={d.video_link} maxLength={250} onChange={(e) => setD({ ...d, video_link: e.target.value })} />
           <div><p className={label}>{w.fPhotos}</p><div className="mt-1 flex flex-wrap gap-2">
-            {photos.map((p) => <span key={p} className="relative"><img src={publicUrl('media-public', p)} alt="" className="h-16 w-16 rounded-lg object-cover" /><button type="button" className="absolute -right-1 -top-1 rounded-full bg-zinc-900 p-0.5 text-white" aria-label={w.remove} onClick={() => setPhotos(photos.filter((x) => x !== p))}><X className="h-3 w-3" aria-hidden="true" /></button></span>)}
+            {photos.map((p) => <span key={p} className="relative"><img loading="lazy" decoding="async" src={publicUrl('media-public', p)} alt="" className="h-16 w-16 rounded-lg object-cover" /><button type="button" className="absolute -right-1 -top-1 rounded-full bg-zinc-900 p-0.5 text-white" aria-label={w.remove} onClick={() => setPhotos(photos.filter((x) => x !== p))}><X className="h-3 w-3" aria-hidden="true" /></button></span>)}
             {photos.length < 5 && <label className="btn btn-ghost btn-sm cursor-pointer">{w.upload}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ''; }} /></label>}
           </div></div>
           <label className="flex items-center gap-2"><input type="checkbox" checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} />{w.fActive}</label>
@@ -489,7 +489,7 @@ function RequestsTab({ reqs, onChanged, fail }: { reqs: RequestRow[]; onChanged:
           <p className="whitespace-pre-line text-xs text-zinc-700">{r.description}</p>
           <p className="text-xs text-zinc-500">{[r.budget !== null ? `${w.theirBudget}: ${money(r.budget, r.currency)}` : '', r.deadline ? `${w.deadline}: ${r.deadline}` : '', r.location, r.deliverables ? `${w.deliverables}: ${r.deliverables}` : ''].filter(Boolean).join(' · ')}</p>
           {r.extra && <p className="text-xs text-zinc-600">{r.extra}</p>}
-          {r.attachments.length > 0 && <div className="flex flex-wrap gap-2">{r.attachments.map((p) => <a key={p} href={publicUrl('media-public', p)} target="_blank" rel="noopener noreferrer"><img src={publicUrl('media-public', p)} alt={w.attach} className="h-14 w-14 rounded-lg object-cover" /></a>)}</div>}
+          {r.attachments.length > 0 && <div className="flex flex-wrap gap-2">{r.attachments.map((p) => <a key={p} href={publicUrl('media-public', p)} target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src={publicUrl('media-public', p)} alt={w.attach} className="h-14 w-14 rounded-lg object-cover" /></a>)}</div>}
           {r.quote_amount !== null && <p className="rounded-lg bg-accent/10 p-2 text-xs"><b>{w.yourQuote}: {money(r.quote_amount, r.quote_currency)}</b>{r.quote_note ? ` · ${r.quote_note}` : ''}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('messages', r.other_id)}>{w.msg}</button>

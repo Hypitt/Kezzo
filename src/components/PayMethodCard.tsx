@@ -33,7 +33,7 @@ export function PayMethodCard({ m }: { m: PayDetails }) {
       {m.qr_data && (
         <div className="mt-2">
           <p className="mb-1 text-xs text-zinc-500">{g.scanQr}</p>
-          <img src={m.qr_data} alt={g.scanQr} className="h-40 w-40 rounded-lg border border-zinc-300 bg-white object-contain" />
+          <img loading="lazy" decoding="async" src={m.qr_data} alt={g.scanQr} className="h-40 w-40 rounded-lg border border-zinc-300 bg-white object-contain" />
         </div>
       )}
       {m.instructions && <p className="mt-1 whitespace-pre-line text-xs text-zinc-600">{m.instructions}</p>}

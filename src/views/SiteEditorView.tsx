@@ -137,7 +137,7 @@ export function SiteEditorView() {
             <div key={s} className="space-y-2">
               <p className="text-sm font-medium">{w[s]}</p>
               <div className="flex h-32 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-xs text-zinc-500">
-                {c.hidden.includes(s) ? w.removedPic : <img src={c.images[s] ?? (s === 'hero' ? '/landing/hero-photo.jpg' : '/landing/feed.jpg')} alt="" className="h-full w-full object-cover" />}
+                {c.hidden.includes(s) ? w.removedPic : <img loading="lazy" decoding="async" src={c.images[s] ?? (s === 'hero' ? '/landing/hero-photo.jpg' : '/landing/feed.jpg')} alt="" className="h-full w-full object-cover" />}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn btn-sm border border-zinc-300" disabled={busy !== null} onClick={() => { slot.current = s; imgRef.current?.click(); }}>

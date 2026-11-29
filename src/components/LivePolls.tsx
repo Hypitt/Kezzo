@@ -14,7 +14,7 @@ export function LivePolls({ streamId, isHost, ended }: { streamId: string; isHos
   useEffect(() => {
     load();
     if (ended) return;
-    const timer = window.setInterval(load, 6000);
+    const timer = window.setInterval(() => { if (!document.hidden) load(); }, 10000);
     return () => window.clearInterval(timer);
   }, [load, ended]);
 

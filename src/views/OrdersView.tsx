@@ -174,7 +174,7 @@ export function OrdersView() {
               <input className="input" type="url" inputMode="url" placeholder={g.linkL} aria-label={g.linkL} maxLength={300} value={form.pay_link} onChange={(e) => setForm({ ...form, pay_link: e.target.value })} />
               <p className="-mt-1 text-xs text-zinc-500">{g.linkHelp}</p>
               <div className="space-y-2">
-                {form.qr_data && <img src={form.qr_data} alt="" className="h-32 w-32 rounded-lg border border-zinc-200 bg-white object-contain" />}
+                {form.qr_data && <img loading="lazy" decoding="async" src={form.qr_data} alt="" className="h-32 w-32 rounded-lg border border-zinc-200 bg-white object-contain" />}
                 <div className="flex flex-wrap gap-2">
                   <label className="btn btn-ghost btn-sm cursor-pointer">{form.qr_data ? g.qrChange : g.qrAdd}<input type="file" accept="image/*" className="sr-only" onChange={(e) => { void pickQr(e.target.files?.[0]); e.target.value = ''; }} /></label>
                   {form.qr_data && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setForm({ ...form, qr_data: '' })}>{g.qrRemove}</button>}

@@ -47,7 +47,7 @@ export const creatorAvatar = (c: { photo_path?: string | null; avatar_url: strin
 
 export async function uploadPicture(file: File, ownerId: string): Promise<string> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('not_image');
-  const small = await compressImage(file, 1600, 0.82);
+  const small = await compressImage(file, 1280, 0.78);
   const path = publicFilePath(ownerId, `${crypto.randomUUID()}.${fileExt(small.name)}`);
   await startUpload({ bucket: 'media-public', path, file: small }).done;
   return path;

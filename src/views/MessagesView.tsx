@@ -175,7 +175,7 @@ function Thread({ otherId, me, refreshKey, onSent }: { otherId: string; me: stri
   const chip = (it: Item | null, id: string, mine: boolean) => (
     <button type="button" disabled={!it} onClick={() => it && go('market', it.seller_id)}
       className={`mb-1 flex w-full items-center gap-2 rounded-xl border px-2 py-1.5 text-left ${mine ? 'border-white/20 bg-white/10' : 'border-zinc-300 bg-white'}`}>
-      {it?.photo ? <img src={publicUrl('media-public', it.photo)} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : <span className="h-10 w-10 shrink-0 rounded-lg bg-zinc-200" />}
+      {it?.photo ? <img loading="lazy" decoding="async" src={publicUrl('media-public', it.photo)} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : <span className="h-10 w-10 shrink-0 rounded-lg bg-zinc-200" />}
       <span className="min-w-0">
         <span className={`block text-[10px] font-semibold uppercase tracking-wide ${mine ? 'text-white/70' : 'text-zinc-500'}`}>{aw.about}</span>
         <span className="block truncate text-xs font-semibold">{it ? it.title : (id in items ? aw.gone : '…')}</span>
