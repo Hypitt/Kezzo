@@ -90,9 +90,8 @@ export async function handleEvent(req: VercelRequest, res: VercelResponse): Prom
   if ((blocks ?? []).length > 0) return skip('not_allowed');
 
   const since = new Date(Date.now() - windowMin * 60_000).toISOString();
-  let q = admin.from('email_log').select('id').eq('recipient_id', to).eq('kind', logKind).gte('sent_at', since).limit(1);
-  q = room ? q.eq('room_id', room) : q.is('room_id', null);
-  const { data: recent } = await q;
+  const base = admin.from('email_log').select('id').eq('recipient_id', to).eq('kind', logKind).gte('sent_at', since);
+  const { data: recent } = await (room ? base.eq('room_id', room) : base.is('room_id', null)).limit(1);
   if ((recent ?? []).length > 0) return skip('throttled');
   const { data: slot, error: slotError } = await admin.from('email_log').insert({ recipient_id: to, sender_id: null, room_id: room, kind: logKind }).select('id').single();
   if (slotError || !slot) throw new HttpError(500, 'Could not record the email');
