@@ -1,15 +1,15 @@
 /**
- * The Kezzo logo, exactly as supplied (public/logo.png). The picture has a lot of empty white space around the artwork,
- * so only the part with the artwork is shown (the file itself is not changed). Give the height with a class, for example "h-8".
- * The logo has a white background: on a dark bar, put it on a white chip.
+ * The Kezzo logo with a transparent background, so it sits directly on the page (no white card).
+ * Black letters on light backgrounds, white letters on dark ones; the dot stays orange.
+ * Give the height with a class, for example "h-8". Use onDark on a dark bar.
  */
-export function Logo({ className = 'h-8' }: { className?: string }) {
+export function Logo({ className = 'h-8', onDark = false }: { className?: string; onDark?: boolean }) {
   return (
-    <span className={`relative inline-block shrink-0 overflow-hidden ${className}`} style={{ aspectRatio: '1501 / 697' }} role="img" aria-label="Kezzo">
-      <img decoding="async"
-        src="/logo.png" alt="" width={800} height={800}
-        style={{ position: 'absolute', left: '-21.12%', top: '-68.72%', width: '133.24%', maxWidth: 'none', height: 'auto' }}
-      />
-    </span>
+    <img
+      src={onDark ? '/logo-dark.png' : '/logo-light.png'}
+      alt="Kezzo" width={584} height={262}
+      className={`block w-auto shrink-0 ${className}`}
+      style={{ aspectRatio: '584 / 262' }}
+    />
   );
 }
