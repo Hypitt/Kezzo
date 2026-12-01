@@ -3,6 +3,9 @@ import { loadBattles } from '../lib/data';
 import { supabase } from '../lib/supabase';
 import { BATTLE_CATEGORIES, type Battle, type BattleStatus } from '../lib/types';
 import type { Key } from '../lib/i18n';
+import { Swords } from 'lucide-react';
+import { useBroadcast } from '../lib/broadcast';
+import { BroadcastLock } from '../components/BroadcastLock';
 import { useI18n } from '../state/I18n';
 import { useRouter } from '../state/Router';
 import { useToast } from '../state/Toast';
@@ -18,6 +21,7 @@ export function BattlesView() {
   const [showFilters, setShowFilters] = useState(false);
   const { toast } = useToast();
   const { go } = useRouter();
+  const bc = useBroadcast();
   const [filter, setFilter] = useState<Filter>('active');
   const [category, setCategory] = useState('');
   const [battles, setBattles] = useState<Battle[]>([]);
@@ -65,8 +69,9 @@ export function BattlesView() {
       <PageHeader
         title={t('nav_battles')}
         sub={t('battles_sub')}
-        action={<button type="button" className="btn btn-accent" onClick={() => go('create', 'battle')}>{t('create_battle')}</button>}
+        action={bc.allowed ? <button type="button" className="btn btn-accent" onClick={() => go('create', 'battle')}><Swords className="h-4 w-4" aria-hidden="true" />{t('create_battle')}</button> : undefined}
       />
+      {!bc.allowed && <BroadcastLock kind="battle" status={bc} />}
       <div className="mb-5 space-y-3">
         <div className="flex items-center gap-2">
           <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
@@ -87,7 +92,7 @@ export function BattlesView() {
       </div>
       {loading ? <Loading /> : battles.length === 0 ? (
         <Empty text={t('battles_empty')}>
-          <button type="button" className="btn btn-primary" onClick={() => go('create', 'battle')}>{t('create_battle')}</button>
+          {bc.allowed && <button type="button" className="btn btn-primary" onClick={() => go('create', 'battle')}>{t('create_battle')}</button>}
         </Empty>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">{battles.map((b) => <BattleCard key={b.id} battle={b} />)}</div>

@@ -145,7 +145,7 @@ export function SearchView() {
         <Loading />
       ) : list.length === 0 ? (
         <Empty text={term ? t('no_results') : t(tab === 'feed' ? 'feed_empty' : tab === 'battles' ? 'battles_empty' : 'people_empty')}>
-          {!term && tab !== 'people' && (
+          {!term && (tab === 'feed') && (
             <button type="button" className="btn btn-primary" onClick={() => go('create', tab === 'battles' ? 'battle' : 'post')}>
               {t(tab === 'battles' ? 'create_battle' : 'create_post')}
             </button>

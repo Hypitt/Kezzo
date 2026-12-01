@@ -10,6 +10,7 @@ import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, startUpload, type UploadFailure, type 
 import { BATTLE_CATEGORIES, type BattleCategory, type PostKind } from '../lib/types';
 import type { Key } from '../lib/i18n';
 import { useAuth } from '../state/Auth';
+import { broadcastError } from '../lib/broadcast';
 import { useI18n } from '../state/I18n';
 import { useRouter } from '../state/Router';
 import { useToast } from '../state/Toast';
@@ -307,7 +308,7 @@ function BattleForm() {
       p_host_competes: hostCompetes, p_public_weight: customWeights ? publicWeight : 100, p_round_seconds: roundSeconds,
     });
     setBusy(false);
-    if (rpcErr || !data) return setError(explain(rpcErr, t));
+    if (rpcErr || !data) return setError(broadcastError(lang, rpcErr?.message ?? '') ?? explain(rpcErr, t));
     await refreshWallet();
     toast(t('battle_created'));
     go('battles', data as string);

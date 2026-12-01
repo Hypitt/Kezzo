@@ -18,7 +18,7 @@ export const GROUPS: NavGroup[] = [
   { id: 'community', icon: CalendarDays, tabs: ['market', 'creators', 'opportunities'], name: { en: 'Community', fr: 'Communauté', es: 'Comunidad', pt: 'Comunidade', hi: 'समुदाय' } },
   { id: 'create', icon: PlusCircle, tabs: ['create'], name: 'nav_create' },
   { id: 'connect', icon: Users, tabs: ['vsla', 'messages', 'groups'], name: { en: 'Chat', fr: 'Discussion', es: 'Chat', pt: 'Chat', hi: 'चैट' } },
-  { id: 'arena', icon: Swords, tabs: ['football', 'contest', 'battles'], name: { en: 'Arena', fr: 'Arène', es: 'Arena', pt: 'Arena', hi: 'अरेना' } },
+  { id: 'arena', icon: Swords, tabs: ['football', 'contest', 'battles', 'live'], name: { en: 'Arena', fr: 'Arène', es: 'Arena', pt: 'Arena', hi: 'अरेना' } },
   { id: 'profile', icon: User, tabs: ['profile'], name: 'nav_profile' },
 ];
 
@@ -33,11 +33,8 @@ const TAB_KEY: Partial<Record<Tab, Key>> = {
   create: 'nav_create', profile: 'nav_profile',
 };
 
-/** Go live is a part of the Battles page, so it belongs to the same menu item. */
-export const BATTLES_LIVE: Record<Lang, string> = { en: 'Battles & Live', fr: 'Duels et direct', es: 'Duelos y directo', pt: 'Duelos e ao vivo', hi: 'बैटल और लाइव' };
-
-// Events & polls live inside Opportunities; the live page is part of Battles.
-export const groupOf = (tab: Tab): NavGroup | undefined => GROUPS.find((g) => g.tabs.includes(tab === 'live' ? 'battles' : tab === 'community' ? 'opportunities' : tab));
+// Events & polls live inside Opportunities.
+export const groupOf = (tab: Tab): NavGroup | undefined => GROUPS.find((g) => g.tabs.includes(tab === 'community' ? 'opportunities' : tab));
 
 export function groupName(g: NavGroup, lang: Lang, t: (k: Key) => string): string {
   return typeof g.name === 'string' ? t(g.name) : g.name[lang];
@@ -50,7 +47,6 @@ export function tabName(tab: Tab, lang: Lang, t: (k: Key) => string): string {
   if (tab === 'premium') return PREMIUM[lang].nav;
   if (tab === 'orders') return ORDERS[lang].nav;
   if (tab === 'creators') return creatorWords(lang).title;
-  if (tab === 'battles') return BATTLES_LIVE[lang];
   const k = TAB_KEY[tab];
   return k ? t(k) : tab;
 }

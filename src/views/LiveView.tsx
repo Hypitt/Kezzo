@@ -6,6 +6,8 @@ import { api } from '../lib/api';
 import { PUBLIC_PROFILE } from '../lib/data';
 import { explain } from '../lib/errors';
 import { limitMessage } from '../lib/premiumText';
+import { broadcastError, useBroadcast } from '../lib/broadcast';
+import { BroadcastLock } from '../components/BroadcastLock';
 import { useLiveRoom } from '../lib/useLiveRoom';
 import type { LiveGuest, LiveStream, PublicProfile } from '../lib/types';
 import { useAuth } from '../state/Auth';
@@ -37,6 +39,7 @@ export function LiveView() {
   const { t, lang } = useI18n();
   const { go } = useRouter();
   const { user, profile, ensureAuth } = useAuth();
+  const bc = useBroadcast();
   const { toast } = useToast();
   const [streams, setStreams] = useState<LiveStream[] | null>(null);
   const [creating, setCreating] = useState(false);
@@ -83,7 +86,7 @@ export function LiveView() {
     setBusy(true);
     const { data, error } = await supabase.rpc('start_live', { p_title: title.trim() || t('live_default_title', { name: profile?.display_name ?? '' }).trim(), p_kind: kind, p_mode: mode, p_max_guests: guests });
     setBusy(false);
-    if (error) return toast(limitMessage(lang, error.message) ?? explain(error, t), 'error');
+    if (error) return toast(broadcastError(lang, error.message) ?? limitMessage(lang, error.message) ?? explain(error, t), 'error');
     go('live', data as string);
   };
 
@@ -92,10 +95,11 @@ export function LiveView() {
       <PageHeader
         title={t('nav_live')}
         sub={t('live_sub')}
-        action={!creating && <button type="button" className="btn btn-accent" onClick={() => (ensureAuth() ? setCreating(true) : undefined)}><Radio className="h-4 w-4" aria-hidden="true" />{t('go_live')}</button>}
+        action={!creating && bc.allowed && <button type="button" className="btn btn-accent" onClick={() => (ensureAuth() ? setCreating(true) : undefined)}><Radio className="h-4 w-4" aria-hidden="true" />{t('go_live')}</button>}
       />
 
-      {creating && (
+      {!bc.allowed && <BroadcastLock kind="live" status={bc} />}
+      {creating && bc.allowed && (
         <form className="card space-y-4" onSubmit={start}>
           <div>
             <label className="label" htmlFor="live-title">{t('live_title_label')} ({t('optional')})</label>
