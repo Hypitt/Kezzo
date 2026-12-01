@@ -8,7 +8,7 @@ import { useRouter } from '../state/Router';
 import { CreatorCard } from '../components/CreatorCard';
 import { CreatorPage } from './CreatorPage';
 import { CreatorDashboard } from './CreatorDashboard';
-import { Chip, Empty, Loading, PageHeader } from '../components/ui';
+import { Empty, Loading, PageHeader } from '../components/ui';
 
 const PAGE = 24;
 
@@ -58,6 +58,7 @@ function Directory() {
   useEffect(() => { const t = setTimeout(() => { void run(0); }, 250); return () => clearTimeout(t); }, [run]);
 
   const noFilters = !saved && !q.trim() && !Object.values(f).some(Boolean);
+  const activeCount = Object.entries(f).filter(([k, v]) => k !== 'cat' && Boolean(v)).length;
   const tops = useMemo(() => cats.filter((c) => !c.parent), [cats]);
   const subs = useMemo(() => cats.filter((c) => c.parent === f.cat), [cats, f.cat]);
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v, ...(k === 'cat' ? { sub: '' } : {}) }));
@@ -65,15 +66,21 @@ function Directory() {
   return (
     <div className="mx-auto max-w-5xl space-y-4">
       <PageHeader title={w.title} sub={w.sub} action={user ? <button type="button" className="btn btn-primary btn-sm" onClick={() => go('creators', 'me')}><Palette className="h-4 w-4" aria-hidden="true" />{w.myDash}</button> : undefined} />
-      <div className="flex gap-2">
-        <input className="input flex-1" placeholder={w.search} aria-label={w.search} value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} />
-        <button type="button" className="btn btn-ghost" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal className="h-4 w-4" aria-hidden="true" />{w.filters}</button>
-      </div>
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        <Chip active={!saved} onClick={() => setSaved(false)}>{w.browse}</Chip>
-        <Chip active={saved} onClick={() => setSaved(true)}><Heart className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{w.saved}</Chip>
-        <Chip active={f.cat === ''} onClick={() => set('cat', '')}>{w.allCats}</Chip>
-        {tops.map((c) => <Chip key={c.key} active={f.cat === c.key} onClick={() => set('cat', c.key)}>{catName(cats, c.key, lang)}</Chip>)}
+      <div className="grid gap-2 sm:grid-cols-[1fr_16rem_auto_auto]">
+        <input className="input" placeholder={w.search} aria-label={w.search} value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} />
+        <select className="input" aria-label={w.allCats} value={f.cat} onChange={(e) => set('cat', e.target.value)}>
+          <option value="">{w.allCats}</option>
+          {tops.map((c) => <option key={c.key} value={c.key}>{catName(cats, c.key, lang)}</option>)}
+        </select>
+        <div className="flex gap-2">
+          <button type="button" className={`btn flex-1 ${open ? 'btn-primary' : 'btn-ghost'}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />{w.filters}
+            {activeCount > 0 && <span className="ml-1 rounded-full bg-accent px-1.5 text-[10px] font-semibold text-white">{activeCount}</span>}
+          </button>
+          <button type="button" className={`btn flex-1 ${saved ? 'btn-primary' : 'btn-ghost'}`} aria-pressed={saved} onClick={() => setSaved(!saved)}>
+            <Heart className="h-4 w-4" aria-hidden="true" />{w.saved}
+          </button>
+        </div>
       </div>
       {open && (
         <div className="card grid gap-2 text-sm text-zinc-900 sm:grid-cols-3">

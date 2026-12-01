@@ -17,6 +17,7 @@ import { gigWords } from '../lib/gigText';
 import { catName, type Category } from '../lib/creators';
 import { formatPrice } from '../lib/market';
 import { TranslationNote } from '../components/TranslationNote';
+import { OppSwitch } from '../components/OppSwitch';
 import { Chip, Empty, Loading, LoadMore, PageHeader } from '../components/ui';
 
 const PAGE = 15;
@@ -258,6 +259,7 @@ export function OpportunitiesView({ focus }: { focus?: string }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-3">
+      <OppSwitch active="opportunities" />
       <PageHeader title={w.title} sub={w.sub}
         action={<button type="button" className="btn bg-zinc-900 text-white hover:bg-zinc-700" onClick={() => setForm({ open: true, editing: null })}><Plus className="h-4 w-4" aria-hidden="true" />{w.share}</button>} />
 

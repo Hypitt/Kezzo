@@ -5,9 +5,10 @@ import { loadPolls, type PollView } from '../lib/polls';
 import type { EventRow } from '../lib/types';
 import { useAuth } from '../state/Auth';
 import { useI18n } from '../state/I18n';
-import { useRouter } from '../state/Router';
 import { EventCard } from '../components/EventCard';
-import { PollCard } from '../components/PollCard';
+import { PollCard, PollForm } from '../components/PollCard';
+import { OppSwitch } from '../components/OppSwitch';
+import { EventForm } from '../components/EventForm';
 import { Empty, Loading, PageHeader } from '../components/ui';
 
 const EVENT_SELECT = `id,host_id,title,description,starts_at,ends_at,location,link,cover_path,created_at,host:profiles!host_id(${PUBLIC_PROFILE})`;
@@ -30,9 +31,9 @@ async function loadEvents(ids?: string[]): Promise<EventRow[]> {
 export function CommunityView({ focus }: { focus?: string }) {
   const { t } = useI18n();
   const { user } = useAuth();
-  const { go } = useRouter();
   const [events, setEvents] = useState<EventRow[] | null>(null);
   const [polls, setPolls] = useState<PollView[] | null>(null);
+  const [creating, setCreating] = useState<null | 'event' | 'poll'>(null);
   const [pinned, setPinned] = useState<{ events: EventRow[]; polls: PollView[] }>({ events: [], polls: [] });
 
   const load = useCallback(() => {
@@ -50,11 +51,18 @@ export function CommunityView({ focus }: { focus?: string }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      <OppSwitch active="community" />
       <PageHeader title={t('nav_community')} sub={t('community_sub')} />
+      {creating && (
+        <div className="card space-y-2">
+          <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">{creating === 'event' ? t('event_create') : t('poll_create')}</h2><button type="button" className="btn btn-ghost btn-sm" onClick={() => setCreating(null)}>{t('cancel')}</button></div>
+          {creating === 'event' ? <EventForm onCreated={() => { setCreating(null); load(); }} /> : <PollForm onCreated={() => { setCreating(null); load(); }} />}
+        </div>
+      )}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">{t('events_title')}</h2>
-          {user && <button type="button" className="btn btn-primary btn-sm" onClick={() => go('create', 'event')}>{t('event_create')}</button>}
+          {user && <button type="button" className="btn btn-primary btn-sm" onClick={() => setCreating('event')}>{t('event_create')}</button>}
         </div>
         {events === null ? <Loading /> : shownEvents.length === 0 ? <Empty text={t('events_empty')} /> : (
           <div className="grid gap-3 sm:grid-cols-2">{shownEvents.map((e) => <EventCard key={e.id} event={e} onChange={load} />)}</div>
@@ -63,7 +71,7 @@ export function CommunityView({ focus }: { focus?: string }) {
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">{t('polls_title')}</h2>
-          {user && <button type="button" className="btn btn-primary btn-sm" onClick={() => go('create', 'poll')}>{t('poll_create')}</button>}
+          {user && <button type="button" className="btn btn-primary btn-sm" onClick={() => setCreating('poll')}>{t('poll_create')}</button>}
         </div>
         {polls === null ? <Loading /> : shownPolls.length === 0 ? <Empty text={t('polls_empty')} /> : (
           <div className="grid gap-4 sm:grid-cols-2">{shownPolls.map((p) => <PollCard key={p.id} poll={p} onChange={load} />)}</div>
