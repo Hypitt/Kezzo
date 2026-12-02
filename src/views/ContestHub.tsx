@@ -5,7 +5,7 @@ import { HUB, type ContestRow } from '../lib/contestHub';
 import { useAuth } from '../state/Auth';
 import { useI18n } from '../state/I18n';
 import { useRouter } from '../state/Router';
-import { Chip, Empty, Loading, PageHeader } from '../components/ui';
+import { Empty, Loading, PageHeader } from '../components/ui';
 import { ContestForm } from '../components/ContestForm';
 import { WinnersStrip } from '../components/WinnersStrip';
 
@@ -55,11 +55,9 @@ export function ContestHub() {
 
       {filter === 'all' && <WinnersStrip />}
 
-      <div className="flex gap-2 overflow-x-auto pb-1" aria-label={h.title}>
-        {FILTERS.filter(([k]) => user || (k !== 'entered' && k !== 'voted' && k !== 'mine')).map(([k, label]) => (
-          <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{label}</Chip>
-        ))}
-      </div>
+      <select className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm" value={filter} aria-label={h.title} onChange={(e) => setFilter(e.target.value as Filter)}>
+        {FILTERS.filter(([k]) => user || (k !== 'entered' && k !== 'voted' && k !== 'mine')).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+      </select>
 
       {shown.length === 0 ? <Empty text={rows.length === 0 ? h.none : h.noneFilter} /> : (
         <ul className="space-y-3">
