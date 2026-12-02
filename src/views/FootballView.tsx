@@ -222,6 +222,17 @@ export function FootballView({ code: linkCode }: { code?: string }) {
               <div className="flex flex-wrap gap-2">{LENGTHS.map((k) => <Chip key={k} active={minutes === k} onClick={() => setMinutes(k)}>{k}</Chip>)}</div>
             </div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={pub} onChange={(e) => setPub(e.target.checked)} />{w.publicMatch}</label>
+      <div className="space-y-2 border-t border-zinc-200 pt-3">
+      <div className="flex items-center gap-2"><Gamepad2 className="h-4 w-4" aria-hidden="true" /><h2 className="text-sm font-semibold">{w.local}</h2></div>
+      <p className="text-sm text-zinc-600">{w.localSub}</p>
+      {n >= 2 && (
+        <div className="space-y-1">
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={keepers[0]} onChange={(e) => setKeepers([e.target.checked, keepers[1]])} />{w.p1Gk}</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={keepers[1]} onChange={(e) => setKeepers([keepers[0], e.target.checked])} />{w.p2Gk}</label>
+        </div>
+      )}
+      <button type="button" className="btn bg-zinc-900 text-white hover:bg-zinc-700" onClick={() => { leave(); startLocal(); }}>{w.local}</button>
+      </div>
           </section>
         )}
 
@@ -263,18 +274,11 @@ export function FootballView({ code: linkCode }: { code?: string }) {
 
       <section className="card space-y-3 text-zinc-900">
         <div className="flex items-center gap-2"><Wifi className="h-5 w-5" aria-hidden="true" /><h2 className="text-base font-semibold">{w.online}</h2></div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <span className="label">{w.perTeam}</span>
-            <div className="flex flex-wrap gap-1.5">{SIZES.map((k) => <Chip key={k} active={n === k} onClick={() => setN(k)}>{k}</Chip>)}</div>
-          </div>
-          <div>
-            <span className="label">{w.minutes}</span>
-            <div className="flex flex-wrap gap-1.5">{LENGTHS.map((k) => <Chip key={k} active={minutes === k} onClick={() => setMinutes(k)}>{k}</Chip>)}</div>
-          </div>
-        </div>
         {!user ? (
-          <button type="button" className="btn bg-zinc-900 text-white hover:bg-zinc-700" onClick={() => openAuth('signin')}>{w.signIn}</button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn bg-zinc-900 text-white hover:bg-zinc-700" onClick={() => openAuth('signin')}>{w.signIn}</button>
+            <button type="button" className="btn btn-ghost" onClick={startLocal}>{w.local}</button>
+          </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -301,17 +305,6 @@ export function FootballView({ code: linkCode }: { code?: string }) {
             )}
           </>
         )}
-      <div className="space-y-2 rounded-xl border border-zinc-200 p-3">
-        <div className="flex items-center gap-2"><Gamepad2 className="h-4 w-4" aria-hidden="true" /><h2 className="text-sm font-semibold">{w.local}</h2></div>
-        <p className="text-sm text-zinc-600">{w.localSub}</p>
-        {n >= 2 && (
-          <div className="space-y-1">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={keepers[0]} onChange={(e) => setKeepers([e.target.checked, keepers[1]])} />{w.p1Gk}</label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={keepers[1]} onChange={(e) => setKeepers([keepers[0], e.target.checked])} />{w.p2Gk}</label>
-          </div>
-        )}
-        <button type="button" className="btn bg-zinc-900 text-white hover:bg-zinc-700" onClick={startLocal}>{w.local}</button>
-      </div>
       </section>
 
       <details className="card space-y-1 text-xs text-zinc-700">
