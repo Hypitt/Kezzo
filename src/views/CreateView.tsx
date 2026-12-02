@@ -278,7 +278,7 @@ function PostForm({ contest = false, contestId }: { contest?: boolean; contestId
 
 function BattleForm() {
   const { profile, ensureAuth, refreshWallet } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { toast } = useToast();
   const { go } = useRouter();
   const [title, setTitle] = useState('');
