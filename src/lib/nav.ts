@@ -18,7 +18,7 @@ export const GROUPS: NavGroup[] = [
   { id: 'community', icon: CalendarDays, tabs: ['market', 'creators', 'opportunities'], name: { en: 'Community', fr: 'Communauté', es: 'Comunidad', pt: 'Comunidade', hi: 'समुदाय' } },
   { id: 'create', icon: PlusCircle, tabs: ['create'], name: 'nav_create' },
   { id: 'connect', icon: Users, tabs: ['vsla', 'messages', 'groups'], name: { en: 'Chat', fr: 'Discussion', es: 'Chat', pt: 'Chat', hi: 'चैट' } },
-  { id: 'arena', icon: Swords, tabs: ['football', 'contest', 'battles', 'live'], name: { en: 'Arena', fr: 'Arène', es: 'Arena', pt: 'Arena', hi: 'अरेना' } },
+  { id: 'arena', icon: Swords, tabs: ['live', 'contest', 'battles', 'football'], name: { en: 'Arena', fr: 'Arène', es: 'Arena', pt: 'Arena', hi: 'अरेना' } },
   { id: 'profile', icon: User, tabs: ['profile'], name: 'nav_profile' },
 ];
 
