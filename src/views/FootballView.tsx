@@ -301,11 +301,8 @@ export function FootballView({ code: linkCode }: { code?: string }) {
             )}
           </>
         )}
-      </section>
-
-
-      <section className="card space-y-3 text-zinc-900">
-        <div className="flex items-center gap-2"><Gamepad2 className="h-5 w-5" aria-hidden="true" /><h2 className="text-base font-semibold">{w.local}</h2></div>
+      <div className="space-y-2 rounded-xl border border-zinc-200 p-3">
+        <div className="flex items-center gap-2"><Gamepad2 className="h-4 w-4" aria-hidden="true" /><h2 className="text-sm font-semibold">{w.local}</h2></div>
         <p className="text-sm text-zinc-600">{w.localSub}</p>
         {n >= 2 && (
           <div className="space-y-1">
@@ -314,6 +311,7 @@ export function FootballView({ code: linkCode }: { code?: string }) {
           </div>
         )}
         <button type="button" className="btn bg-zinc-900 text-white hover:bg-zinc-700" onClick={startLocal}>{w.local}</button>
+      </div>
       </section>
 
       <details className="card space-y-1 text-xs text-zinc-700">
