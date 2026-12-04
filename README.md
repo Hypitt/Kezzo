@@ -1,19 +1,8 @@
 # Kezzo
 
-Global digital platforms attract millions of creators from low-income countries, yet many cannot access the same monetization opportunities because of geographic restrictions. Meanwhile, community savings groups still rely heavily on paper records, which limits their ability to manage and grow their collective resources.
+Kezzo is an open-source, multilingual social-business platform: a creator marketplace, local commerce, community savings groups (VSLA), opportunities and social networking in one app, built to work on weak connections and limited mobile data.
 
-Kezzo is an open-source, multilingual social-business platform designed to change this. It brings together, in one place:
-
-- **Creator marketplace:** portfolios (photos, videos, audio), service listings, and requests from customers and brands, with direct messaging to agree on the work.
-- **Local commerce:** a marketplace where people sell their products and services to their own community.
-- **Community savings:** digital records for village savings and loan associations (VSLAs), replacing paper registers with a clear, shared view of contributions, loans and balances.
-- **Opportunities:** gigs, grants, events, polls and calls for applications, gathered where creators already are.
-- **Social networking:** profiles, a feed, groups, chat, voice and video calls, and file sharing.
-- **Built for real conditions:** available in English, French, Spanish, Portuguese and Hindi, and designed to work with a weak connection and limited mobile data.
-
-Live battles, contests, live streams and a football game add engagement on top of these tools, but the purpose of the platform is economic: turning creativity, skills and connections into income.
-
-For example, a young model and creator in Burundi can grow her community, sell her fashion products, showcase her portfolio and get hired by local brands. She can find grants and other opportunities, and follow her savings in her group's digital records, all in one place, even with a weak connection. She can take part in the digital economy without depending on follower counts or on monetization programs designed for other markets.
+**Main modules:** creator profiles and portfolios, service requests and messaging, marketplace, VSLA records, opportunities (gigs, grants, events, polls), feed, groups, chat and calls, plus live streams, battles, contests and a football game. UI languages: English, French, Spanish, Portuguese, Hindi.
 
 ## Tech stack
 
