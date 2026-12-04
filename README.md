@@ -1,6 +1,6 @@
 # Kezzo
 
-Kezzo is a multilingual social-business platform for creators, built to work on weak connections and limited mobile data.
+Kezzo is a multilingual social-business platform for creators, businesses and communities, built to work on weak connections and limited mobile data.
 
 ## Tech stack
 
