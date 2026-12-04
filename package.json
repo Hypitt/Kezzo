@@ -2,7 +2,7 @@
   "name": "kezzo",
   "private": true,
   "version": "1.0.0",
-  "description": "Kezzo: live creator battles, media feeds, groups and chats.",
+  "description": "Kezzo: an open-source, multilingual social-business platform for creators, local commerce and community savings.",
   "license": "MIT",
   "engines": { "node": ">=20.19" },
   "scripts": {
