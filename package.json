@@ -2,7 +2,7 @@
   "name": "kezzo",
   "private": true,
   "version": "1.0.0",
-  "description": "Kezzo: an open-source, multilingual social-business platform for creators, local commerce and community savings.",
+  "description": "Kezzo: a multilingual social-business platform for creators, built to work on weak connections and limited mobile data.",
   "license": "MIT",
   "engines": { "node": ">=20.19" },
   "scripts": {

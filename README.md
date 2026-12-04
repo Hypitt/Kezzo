@@ -1,8 +1,6 @@
 # Kezzo
 
-Kezzo is an open-source, multilingual social-business platform: a creator marketplace, local commerce, community savings groups (VSLA), opportunities and social networking in one app, built to work on weak connections and limited mobile data.
-
-**Main modules:** creator profiles and portfolios, service requests and messaging, marketplace, VSLA records, opportunities (gigs, grants, events, polls), feed, groups, chat and calls, plus live streams, battles, contests and a football game. UI languages: English, French, Spanish, Portuguese, Hindi.
+Kezzo is a multilingual social-business platform for creators, built to work on weak connections and limited mobile data.
 
 ## Tech stack
 
