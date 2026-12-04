@@ -1,14 +1,27 @@
 # Kezzo
 
-Kezzo is a social platform where creators compete in **live battles** (roasts, dance, singing, debate, comedy), post photos / audio / video, join **groups**, chat, share files, and call each other. The audience votes with virtual coins. Everything is multi-user and stored in a real database.
+Global digital platforms attract millions of creators from low-income countries, yet many cannot access the same monetization opportunities because of geographic restrictions. Meanwhile, community savings groups still rely heavily on paper records, which limits their ability to manage and grow their collective resources.
 
-> Coins are virtual points. They cannot be bought or cashed out.
+Kezzo is an open-source, multilingual social-business platform designed to change this. It brings together, in one place:
+
+- **A creator marketplace:** portfolios (photos, videos, audio), service listings, and requests from customers and brands, with direct messaging to agree on the work.
+- **Local commerce:** a marketplace where people sell their products and services to their own community.
+- **Community savings:** digital records for village savings and loan associations (VSLAs), replacing paper registers with a clear, shared view of contributions, loans and balances.
+- **Opportunities:** gigs, grants, events and calls for applications, gathered where creators already are.
+- **Social networking:** profiles, a feed, groups, chat and file sharing, so people can grow their audience and their connections.
+- **Built for real conditions:** available in several languages and designed to work with a weak connection and limited mobile data.
+
+Live battles, contests and other community games add engagement on top of these tools, but the platform's purpose is economic: turning creativity, skills and connections into income.
+
+For example, a young model and creator in Burundi can grow her community, sell her fashion products, showcase her portfolio and get hired by local brands. She can find grants and other opportunities, and follow her savings in her group's digital records, all in one place, even with a weak connection. She can take part in the digital economy without depending on follower counts or on monetization programs designed for other markets.
+
+> Coins used in battles and contests are virtual points. They cannot be bought or cashed out.
 
 ## Features
 
 - **Public landing page and members-only app.** Anyone opening the site sees a public page that explains Kezzo with **Sign up** and **Log in** buttons (English / French). Nothing else is visible without an account: feed, videos, live streams, battles, profiles and groups all need a login. This is enforced in the database too (`supabase/update-7.sql` removes read access for signed-out visitors), not only by the screens. Only the landing page and the Terms and Privacy pages are public.
 - **Featured groups on the landing page.** A group owner or admin can tick *Show this group on Kezzo's public home page* in the group's admin tools (open groups only). Visitors then see its name, description, category and member count; to join they must sign up or log in, and after signing up they are taken to that group. The landing page also shows how many battles are live right now (a number only). Both come from two small database functions (`landing_groups`, `landing_stats`) that expose nothing else. If no group is featured, that section is simply not shown. A Kezzo admin can also untick any group.
-- **Landing page content** lives in `src/views/Landing.tsx` (English and French text at the top). The "Coming soon" list (polls, audience questions, challenges, creator prompts) is not built yet.
+- **Landing page content** lives in `src/views/Landing.tsx` (English and French text at the top).
 - **Search & Feeds** is the first page right after login or sign-up. Search everyone's posts, battles and people; filter by *Everyone* or *Following*.
 - **Sign in or sign up with Google or with email + password** (Supabase Auth), then a short onboarding (handle, display name, 16+ confirmation). Terms and Privacy open in a pop-up from every sign-in screen.
 - **Posts**: text, photo, audio and video (video up to 30 minutes). Large files upload in resumable chunks with a progress bar, Cancel and Retry; photos are shrunk in the browser first. The file-size limit follows your Supabase plan (see *Upload limits* below). Likes, comments, edit, delete. Optional price in coins: paid files are stored in a private bucket and only owner and buyers can open them.
