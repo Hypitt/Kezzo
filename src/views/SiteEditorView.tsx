@@ -7,7 +7,7 @@ import { useI18n } from '../state/I18n';
 import { useRouter } from '../state/Router';
 import { useToast } from '../state/Toast';
 import { COPY } from './Landing';
-import { EMPTY_CONTENT, IMAGE_SLOTS, flatten, loadContent, orderOf, withTranslations, type SiteContent } from '../lib/siteContent';
+import { EMPTY_CONTENT, IMAGE_DEFAULTS, IMAGE_SLOTS, flatten, loadContent, orderOf, withTranslations, type SiteContent } from '../lib/siteContent';
 import { compressImage } from '../lib/media';
 import { fileExt } from '../lib/format';
 import { publicFilePath, publicUrl } from '../lib/storage';
@@ -19,7 +19,7 @@ const W = {
   en: {
     title: 'Edit the public homepage', sub: 'This is the page people see before they sign in. Change texts, pictures, the video and the order of sections, then press Save. Anything you leave alone keeps its original text or picture.',
     back: 'Back to Admin', save: 'Save changes', saved: 'Saved. The other languages were translated automatically.', savedNoTr: 'Saved, but the other languages could not be translated right now. Save again later.', auto: 'automatic translation', test: 'Test translation', testOk: 'Translation works', testBad: 'Translation is not working', texts: 'Texts', textsSub: 'Write in any one language: the other four are translated automatically when you save, and visitors can still read your original. Pick a language, then change any text. Leave a box as it is to keep the original. Use the arrow to go back to the original.',
-    pictures: 'Pictures', hero: 'Top banner photo', feed: 'Participation section photo', replace: 'Choose a picture', original: 'Original picture in use', restore: 'Use the original',
+    pictures: 'Pictures', hero: 'Top banner: middle phone', phoneleft: 'Top banner: left phone', phoneright: 'Top banner: right phone', feed: 'Participation section photo', replace: 'Choose a picture', original: 'Original picture in use', restore: 'Use the original',
     video: 'Featured video', videoSub: 'Shown as its own section. It starts playing by itself (muted, looping); visitors can unmute with the controls. Show or hide it in “Home page sections”.', videoTitle: 'Title above the video',
     videoPick: 'Choose a video', videoNone: 'No video yet', videoRemove: 'Remove video', order: 'Order of sections', orderSub: 'The top banner always stays first. Use the arrows to move a section.',
     names: { tagline: 'Two taglines strip', video: 'Featured video', contest: 'Contest box', media: 'Community photos and videos', groups: 'Groups', about: 'Five things Kezzo is about', modes: 'Solo, group, battle', join: 'Participation', cta: 'Final sign-up call' } as Record<string, string>,
@@ -28,7 +28,7 @@ const W = {
   fr: {
     title: 'Modifier la page d’accueil publique', sub: 'C’est la page que voient les gens avant de se connecter. Changez les textes, les images, la vidéo et l’ordre des sections, puis enregistrez. Ce que vous ne touchez pas garde son texte ou son image d’origine.',
     back: 'Retour à l’admin', save: 'Enregistrer', saved: 'Enregistré. Les autres langues ont été traduites automatiquement.', savedNoTr: 'Enregistré, mais les autres langues n’ont pas pu être traduites pour le moment. Enregistrez de nouveau plus tard.', auto: 'traduction automatique', test: 'Tester la traduction', testOk: 'La traduction fonctionne', testBad: 'La traduction ne fonctionne pas', texts: 'Textes', textsSub: 'Écrivez dans une seule langue : les quatre autres sont traduites automatiquement à l’enregistrement, et les visiteurs peuvent lire votre original. Choisissez une langue, puis modifiez un texte. Laissez une case telle quelle pour garder l’original. La flèche rétablit l’original.',
-    pictures: 'Images', hero: 'Photo de la bannière du haut', feed: 'Photo de la section participation', replace: 'Choisir une image', original: 'Image d’origine utilisée', restore: 'Reprendre l’original',
+    pictures: 'Images', hero: 'Bannière du haut : téléphone du milieu', phoneleft: 'Bannière du haut : téléphone de gauche', phoneright: 'Bannière du haut : téléphone de droite', feed: 'Photo de la section participation', replace: 'Choisir une image', original: 'Image d’origine utilisée', restore: 'Reprendre l’original',
     video: 'Vidéo à la une', videoSub: 'Affichée dans sa propre section, lue automatiquement (sans son, en boucle) ; les visiteurs peuvent activer le son. Affichez ou masquez-la dans « Sections de la page d’accueil ».', videoTitle: 'Titre au-dessus de la vidéo',
     videoPick: 'Choisir une vidéo', videoNone: 'Pas encore de vidéo', videoRemove: 'Retirer la vidéo', order: 'Ordre des sections', orderSub: 'La bannière du haut reste toujours en premier. Utilisez les flèches pour déplacer une section.',
     names: { tagline: 'Bandeau des deux phrases', video: 'Vidéo à la une', contest: 'Encadré du concours', media: 'Photos et vidéos de la communauté', groups: 'Groupes', about: 'Les cinq choses de Kezzo', modes: 'Solo, groupe, battle', join: 'Participation', cta: 'Appel final à s’inscrire' } as Record<string, string>,
@@ -137,7 +137,7 @@ export function SiteEditorView() {
             <div key={s} className="space-y-2">
               <p className="text-sm font-medium">{w[s]}</p>
               <div className="flex h-32 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 text-xs text-zinc-500">
-                {c.hidden.includes(s) ? w.removedPic : <img loading="lazy" decoding="async" src={c.images[s] ?? (s === 'hero' ? '/landing/hero-photo.jpg' : '/landing/feed.jpg')} alt="" className="h-full w-full object-cover" />}
+                {c.hidden.includes(s) ? w.removedPic : <img loading="lazy" decoding="async" src={c.images[s] ?? IMAGE_DEFAULTS[s]} alt="" className="h-full w-full object-cover" />}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn btn-sm border border-zinc-300" disabled={busy !== null} onClick={() => { slot.current = s; imgRef.current?.click(); }}>

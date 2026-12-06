@@ -306,7 +306,7 @@ interface CardProps {
 }
 
 /** One competitor: number + colour, live scores, and the buttons that vote for exactly this person. */
-function CompetitorCard({ c, index, battle, standing, leader, hasJudges, viewerIsHost, canVote, votesOpen, alreadyLiked, busy, onLike, onVote, onMute, onKick, onProfile }: CardProps) {
+function CompetitorCard({ c, index, battle, standing, leader, hasJudges, viewerIsHost, canVote, votesOpen, alreadyLiked, busy, onLike, onMute, onKick, onProfile }: CardProps) {
   const { t } = useI18n();
   const color = COMPETITOR_COLORS[index % COMPETITOR_COLORS.length];
   const ended = battle.status === 'ended';

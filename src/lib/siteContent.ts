@@ -20,7 +20,10 @@ export const EMPTY_CONTENT: SiteContent = { texts: {}, images: {}, video: {}, or
 /** Default top-to-bottom order of the sections under the top banner. */
 export const DEFAULT_ORDER = ['tagline', 'video', 'contest', 'media', 'groups', 'about', 'modes', 'join', 'cta'] as const;
 /** Pictures an admin can replace. */
-export const IMAGE_SLOTS = ['hero', 'feed'] as const;
+export const IMAGE_SLOTS = ['hero', 'phoneleft', 'phoneright', 'feed'] as const;
+
+/** The picture shown while an admin has not replaced it. */
+export const IMAGE_DEFAULTS: Record<(typeof IMAGE_SLOTS)[number], string> = { hero: '/landing/hero-photo.jpg', phoneleft: '/landing/group-friends.jpg', phoneright: '/landing/group-creators.jpg', feed: '/landing/feed.jpg' };
 
 const KEY = 'kezzo_site_content';
 const norm = (d: unknown): SiteContent => {

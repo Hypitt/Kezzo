@@ -459,9 +459,9 @@ export function Landing({ invite, gate = false }: { invite?: string; gate?: bool
             <p data-part="hero-text" className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg lg:mx-0">{c.leadTag}</p>
             {!site.hidden.includes('hero') && (
               <div className="mx-auto mt-10 flex max-w-xl items-end justify-center gap-3 sm:gap-5 lg:mx-0 lg:justify-start" aria-hidden="true">
-                <PhoneShot src="/landing/group-friends.jpg" className="w-[26%] -rotate-3" />
+                {!site.hidden.includes('phoneleft') && <PhoneShot src={site.images.phoneleft ?? '/landing/group-friends.jpg'} className="w-[26%] -rotate-3" />}
                 <PhoneShot src={site.images.hero ?? '/landing/hero-photo.jpg'} className="w-[38%] -translate-y-4" priority />
-                <PhoneShot src="/landing/group-creators.jpg" className="w-[26%] rotate-3" />
+                {!site.hidden.includes('phoneright') && <PhoneShot src={site.images.phoneright ?? '/landing/group-creators.jpg'} className="w-[26%] rotate-3" />}
               </div>
             )}
           </div>

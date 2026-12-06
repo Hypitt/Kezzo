@@ -4,6 +4,8 @@ import { r2Env, uploadTarget } from './r2';
 
 const MAX_MB = Math.min(Math.max(Number(process.env.R2_MAX_UPLOAD_MB) || 200, 1), 5000);
 const TYPE_RE = /^(image|video|audio)\/[a-z0-9.+-]{1,60}$/i;
+/** Pictures that can carry scripts are never accepted. */
+const BLOCKED = /svg|xml|html/i;
 
 /**
  * POST /api/r2-sign  { path: "<user id>/r-<name>.<ext>", contentType, size }
@@ -23,7 +25,7 @@ export async function sign(req: VercelRequest, res: VercelResponse): Promise<voi
   if (!path.startsWith(`${user.id}/r-`) || !/^[A-Za-z0-9._\/-]{1,200}$/.test(path) || path.includes('..') || path.split('/').length !== 2) {
     throw new HttpError(403, 'Not your folder');
   }
-  if (!TYPE_RE.test(contentType)) throw new HttpError(415, 'Only photo, video and audio files are allowed');
+  if (!TYPE_RE.test(contentType) || BLOCKED.test(contentType)) throw new HttpError(415, 'Only photo, video and audio files are allowed');
   if (!Number.isFinite(size) || size <= 0 || size > MAX_MB * 1024 * 1024) throw new HttpError(413, `Files can be up to ${MAX_MB} MB`);
 
   const target = uploadTarget(env, path, contentType);

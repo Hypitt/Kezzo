@@ -1,3 +1,4 @@
+import { safeUrl } from '../lib/safeUrl';
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Heart, MessageCircle, Music2, Play, Star } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -179,7 +180,7 @@ export function CreatorPage({ id }: { id: string }) {
           {card.skills.length > 0 && <p className="text-xs"><b>{w.skills}:</b> {card.skills.join(', ')}</p>}
           {card.languages.length > 0 && <p className="text-xs"><b>{w.langs}:</b> {card.languages.join(', ')}</p>}
           {card.areas_served.length > 0 && <p className="text-xs"><b>{w.areas}:</b> {card.areas_served.join(', ')}</p>}
-          {Object.keys(card.social).length > 0 && <p className="flex flex-wrap gap-3 text-xs">{Object.entries(card.social).map(([k, v]) => <a key={k} href={v} target="_blank" rel="noopener noreferrer nofollow" className="text-accent">{w.social[k] ?? k}</a>)}</p>}
+          {Object.keys(card.social).length > 0 && <p className="flex flex-wrap gap-3 text-xs">{Object.entries(card.social).map(([k, v]) => <a key={k} href={safeUrl(v)} target="_blank" rel="noopener noreferrer nofollow" className="text-accent">{w.social[k] ?? k}</a>)}</p>}
         </section>
       )}
 

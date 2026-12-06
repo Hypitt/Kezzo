@@ -184,10 +184,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
   res.setHeader('Vary', 'Accept-Language');
+  const fallback = p.ogImage || '';
   const media = p.video
     ? `<video id="v" src="${esc(p.video)}" ${p.image ? `poster="${esc(p.image)}" ` : ''}controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" style="width:100%;max-height:70vh;display:block;background:#000"></video>`
     : p.image
-      ? `<img src="${esc(p.image)}" alt="" style="width:100%;max-height:420px;object-fit:cover;display:block" onerror="if(this.dataset.f!=='1'&&${JSON.stringify(p.ogImage || '')}){this.dataset.f='1';this.src=${JSON.stringify(p.ogImage || '').replace(/</g, '\\u003c')}}" />`
+      ? `<img src="${esc(p.image)}" alt="" style="width:100%;max-height:420px;object-fit:cover;display:block" onerror="${esc(`if(this.dataset.f!=='1'&&${JSON.stringify(fallback)}){this.dataset.f='1';this.src=${JSON.stringify(fallback).replace(/</g, '\\u003c')}}`)}" />`
       : '';
   res.status(200).send(`<!doctype html>
 <html lang="${lang}"><head>
